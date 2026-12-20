@@ -1,0 +1,6 @@
+{
+  "code": 19,
+  "name": "Rupsy Version 2.1",
+  "notes": "Rupsy Version 2.1\n- Fixed: \"Could not check (error 403)\" in App update. The update check now works on every network.\n- Home screen: WhatsApp and Messenger slots, app switches, 5 permission lights\n- Offline AI removed (smaller app)\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v19/Rupsy-2.1.apk"
+}
