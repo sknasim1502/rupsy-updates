@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
 
         // fixed footer with the developer's name, fades in when the app opens
-        TextView footer = Ui.text(this, "Developed by Sheikh Nasim", 12, Ui.GREY);
+        TextView footer = Ui.text(this, "Developed by Sheikh Nasim  \u2022  v" + UpdateChecker.currentName(this), 12, Ui.GREY);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, dp(8), 0, dp(10));
         footer.setBackgroundColor(Ui.PAGE);

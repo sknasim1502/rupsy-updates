@@ -1,4 +1,3 @@
-Rupsy Version 2.1
-- Fixed: "Could not check (error 403)" in App update. The update check now works on every network.
-- Home screen: WhatsApp and Messenger slots, app switches, 5 permission lights
-- Offline AI removed (smaller app)
+Rupsy Version 2.2
+- Update test version: the Home screen footer now shows the version number (v2.2)
+- Update check works on every network
