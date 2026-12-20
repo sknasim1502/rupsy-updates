@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.myapp.autoreply'
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.myapp.autoreply"
+        // the built-in AI library needs Android 12 or newer
+        minSdk 31
+        targetSdk 34
+        versionCode 18
+        versionName "2.0"
+        // the built-in AI only has libraries for modern 64-bit phones
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    signingConfigs {
+        debug {
+            storeFile file('my.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+}

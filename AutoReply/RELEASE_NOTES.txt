@@ -1,0 +1,5 @@
+Rupsy Version 2.0
+- Home screen shows people in two slots: WhatsApp and Messenger
+- Choose the apps Rupsy replies on, right on the Home screen
+- 5 lights show if every permission is OK. A grey light = tap it to fix
+- Offline AI removed (the app is now smaller)
