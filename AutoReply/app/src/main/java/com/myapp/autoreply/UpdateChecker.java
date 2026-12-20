@@ -16,13 +16,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Scanner;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Looks for a new version on GitHub (the latest Release of a public repo), tells the user, and downloads the APK.
+ * Looks for a new version on GitHub (a small update.json file in a public repo), tells the user, and downloads the APK.
  * The version number of a release is its tag, for example "v15".
  */
 final class UpdateChecker {
@@ -56,47 +53,42 @@ final class UpdateChecker {
         check(c);
     }
 
-    /** Asks GitHub. Returns a short message for the screen. Run on a background thread. */
+    /**
+     * Reads update.json from the update repo (a plain file, so GitHub's API limit does not apply).
+     * Returns a short message for the screen. Run on a background thread.
+     */
     static String check(Context c) {
         SharedPreferences p = Store.prefs(c);
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO
-                    + "/releases/latest").openConnection();
+            HttpURLConnection conn = (HttpURLConnection) new URL("https://raw.githubusercontent.com/" + REPO
+                    + "/main/update.json?t=" + System.currentTimeMillis()).openConnection();
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(15000);
-            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setUseCaches(false);
             conn.setRequestProperty("User-Agent", "Rupsy");
             int code = conn.getResponseCode();
             if (code == 404) {
                 p.edit().putLong("update_checked", System.currentTimeMillis()).apply();
                 return "No update has been published yet.";
             }
-            if (code != 200) return "Could not check (error " + code + ").";
+            if (code != 200) return "Could not check (error " + code + "). Try again in a few minutes.";
             String body;
             try (InputStream in = conn.getInputStream(); Scanner s = new Scanner(in, "UTF-8").useDelimiter("\\A")) {
                 body = s.hasNext() ? s.next() : "";
             }
-            JSONObject release = new JSONObject(body);
-            Matcher m = Pattern.compile("(\\d+)").matcher(release.optString("tag_name"));
-            if (!m.find()) return "The latest release has no version number in its tag.";
-            long version = Long.parseLong(m.group(1));
-            String apk = null;
-            JSONArray assets = release.optJSONArray("assets");
-            for (int i = 0; assets != null && i < assets.length(); i++) {
-                JSONObject a = assets.getJSONObject(i);
-                if (a.optString("name").endsWith(".apk")) { apk = a.optString("browser_download_url"); break; }
-            }
-            if (apk == null) return "The latest release has no APK file attached.";
-            String notes = release.optString("body", "");
+            JSONObject info = new JSONObject(body);
+            long version = info.getLong("code");
+            String apk = info.getString("url");
+            String name = info.optString("name", "Version " + version);
+            String notes = info.optString("notes", "");
             if (notes.length() > 600) notes = notes.substring(0, 600) + "...";
             p.edit().putLong("update_code", version).putString("update_url", apk)
-                    .putString("update_name", release.optString("name", release.optString("tag_name")))
-                    .putString("update_notes", notes)
+                    .putString("update_name", name).putString("update_notes", notes)
                     .putLong("update_checked", System.currentTimeMillis()).apply();
             if (version > current(c)) {
                 if (p.getLong("update_notified", 0) < version) {
                     p.edit().putLong("update_notified", version).apply();
-                    notifyNew(c, release.optString("name", "Version " + version));
+                    notifyNew(c, name);
                 }
                 return "New version available.";
             }

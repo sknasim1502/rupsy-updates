@@ -1,5 +1,4 @@
-Rupsy Version 2.0
-- Home screen shows people in two slots: WhatsApp and Messenger
-- Choose the apps Rupsy replies on, right on the Home screen
-- 5 lights show if every permission is OK. A grey light = tap it to fix
-- Offline AI removed (the app is now smaller)
+Rupsy Version 2.1
+- Fixed: "Could not check (error 403)" in App update. The update check now works on every network.
+- Home screen: WhatsApp and Messenger slots, app switches, 5 permission lights
+- Offline AI removed (smaller app)
