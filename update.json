@@ -1,6 +1,6 @@
 {
-  "code": 20,
-  "name": "Rupsy Version 2.2",
-  "notes": "Rupsy Version 2.2\n- Update test version: the Home screen footer now shows the version number (v2.2)\n- Update check works on every network\n",
-  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v20/Rupsy-2.2.apk"
+  "code": 21,
+  "name": "Rupsy Version 2.3",
+  "notes": "Rupsy Version 2.3\n- Replies now wait a natural 2-4 seconds (short) or 4-7 seconds (long) before sending\n- ON / OFF button is bigger and in the middle of the Home screen\n- Permission lights are smaller, with square corners\n- Home footer: Developed by SHEIKH MD NASIM (the version number is in Settings)\n- About you: \"Copy helper prompt\" for ChatGPT or any AI, and \"Paste from clipboard\"\n- Fixed: after closing the app from recent apps, it showed Not connected for too long\n- The ON button now starts \"Always\" by default, and says when your chosen time is over\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v21/Rupsy-2.3.apk"
 }
