@@ -188,7 +188,7 @@ public class ReplyService extends NotificationListenerService {
 
     /** A real person types a short reply quickly and a long one slowly. */
     static long humanDelay(String reply) {
-        return reply.length() <= 40 ? 1000 + random.nextInt(2000) : 3000 + random.nextInt(4000);
+        return reply.length() <= 40 ? 2500 + random.nextInt(1500) : 4000 + random.nextInt(3500);
     }
 
     /** Gets the answer (a keyword reply, or from the AI), waits a human amount of time and sends it. */
@@ -234,7 +234,7 @@ public class ReplyService extends NotificationListenerService {
             }
             String result = reply, problem = error;
             long wait = result == null ? 0
-                    : Math.max(0, humanDelay(result) - (System.currentTimeMillis() - started));
+                    : Math.max(500, humanDelay(result) - (System.currentTimeMillis() - started));
             handler.postDelayed(() -> {
                 busy.remove(key);
                 try {

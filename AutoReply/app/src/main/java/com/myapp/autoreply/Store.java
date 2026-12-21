@@ -25,7 +25,12 @@ final class Store {
     static final String[] AWAY_NAMES = {"1 hour", "3 hours", "Till morning", "Always"};
     static long awayUntil(Context c) { return prefs(c).getLong("away_until", 0); }
     static boolean enabled(Context c) { return awayUntil(c) > System.currentTimeMillis(); }
-    static int awayChoice(Context c) { return prefs(c).getInt("away_choice", 0); }
+    static int awayChoice(Context c) { return prefs(c).getInt("away_choice", 3); }
+    /** The time you picked has run out. */
+    static boolean awayExpired(Context c) {
+        long u = awayUntil(c);
+        return u > 0 && u < System.currentTimeMillis();
+    }
     /** choice: 0 = 1 hour, 1 = 3 hours, 2 = till 8 AM, 3 = until turned off. */
     static void startAway(Context c, int choice) {
         long now = System.currentTimeMillis(), until;

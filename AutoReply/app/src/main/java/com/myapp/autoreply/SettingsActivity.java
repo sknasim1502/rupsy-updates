@@ -71,7 +71,7 @@ public class SettingsActivity extends Activity {
             ReplyService.forget();
             Toast.makeText(this, "Memory cleared", Toast.LENGTH_SHORT).show();
         }, Ui.NEUTRAL), Ui.wide(this, 28));
-        root.addView(Ui.text(this, "Rupsy  \u2022  Version " + UpdateChecker.currentName(this) + "  \u2022  Developed by Sheikh Nasim", 13, Ui.GREY), Ui.wide(this, 16));
+        root.addView(Ui.text(this, "Rupsy  \u2022  Version " + UpdateChecker.currentName(this) + "  \u2022  Developed by SHEIKH MD NASIM", 13, Ui.GREY), Ui.wide(this, 16));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.PAGE);

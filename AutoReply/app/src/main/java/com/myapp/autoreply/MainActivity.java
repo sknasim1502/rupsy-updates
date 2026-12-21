@@ -37,10 +37,18 @@ public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private int ticks;
+    // looks again quickly for a few seconds after opening (the reply service needs a moment to reconnect)
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            if (ticks < 10 && !ReplyService.connected()) {
+                try {
+                    NotificationListenerService.requestRebind(new ComponentName(MainActivity.this, ReplyService.class));
+                } catch (Exception ignored) { }
+            }
             refresh();
-            handler.postDelayed(this, 30_000);
+            ticks++;
+            handler.postDelayed(this, ticks < 10 ? 1500 : 30_000);
         }
     };
     // refreshes the screen the moment a new chat is saved or a setting changes
@@ -91,29 +99,29 @@ public class MainActivity extends Activity {
         hero.setPadding(dp(18), dp(18), dp(18), dp(18));
         hero.setBackground(Ui.round(this, 24, Ui.CARD));
         hero.setElevation(dp(3));
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        power = Ui.text(this, "", 26, Color.WHITE);
+        hero.setGravity(Gravity.CENTER_HORIZONTAL);
+        power = Ui.text(this, "", 34, Color.WHITE);
         power.setGravity(Gravity.CENTER);
         power.setElevation(dp(6));
         power.setOnClickListener(v -> {
             Store.setEnabled(this, !Store.enabled(this));
-            power.animate().scaleX(1.15f).scaleY(1.15f).setDuration(120)
+            power.animate().scaleX(1.12f).scaleY(1.12f).setDuration(120)
                     .withEndAction(() -> power.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
             if (Store.enabled(this)) askBatteryPermission();
             refresh();
         });
-        top.addView(power, new LinearLayout.LayoutParams(dp(112), dp(112)));
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(dp(18), 0, 0, 0);
-        title = Ui.text(this, "", 20, Ui.INK);
-        texts.addView(title);
+        LinearLayout.LayoutParams circle = new LinearLayout.LayoutParams(dp(170), dp(170));
+        circle.topMargin = dp(8);
+        hero.addView(power, circle);
+        title = Ui.text(this, "", 22, Ui.INK);
+        title.setGravity(Gravity.CENTER);
+        hero.addView(title, Ui.wide(this, 18));
         sub = Ui.text(this, "", 13, Ui.GREY);
-        texts.addView(sub, Ui.wide(this, 4));
-        top.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-        hero.addView(top);
-        hero.addView(Ui.text(this, "Reply for me:", 13, Ui.GREY), Ui.wide(this, 16));
+        sub.setGravity(Gravity.CENTER);
+        hero.addView(sub, Ui.wide(this, 4));
+        TextView reply = Ui.text(this, "Reply for me:", 13, Ui.GREY);
+        reply.setGravity(Gravity.CENTER);
+        hero.addView(reply, Ui.wide(this, 16));
         chips = new LinearLayout(this);
         hero.addView(chips, Ui.wide(this, 6));
         body.addView(hero, Ui.wide(this, 4));
@@ -147,7 +155,7 @@ public class MainActivity extends Activity {
         scroll.addView(root);
 
         // fixed footer with the developer's name, fades in when the app opens
-        TextView footer = Ui.text(this, "Developed by Sheikh Nasim  \u2022  v" + UpdateChecker.currentName(this), 12, Ui.GREY);
+        TextView footer = Ui.text(this, "Developed by SHEIKH MD NASIM", 12, Ui.GREY);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, dp(8), 0, dp(10));
         footer.setBackgroundColor(Ui.PAGE);
@@ -180,6 +188,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(this::refresh);
             } catch (Throwable ignored) { }
         }).start();
+        ticks = 0;
         handler.post(tick);
     }
 
@@ -208,7 +217,8 @@ public class MainActivity extends Activity {
         ring.setStroke(dp(8), on ? ((Ui.PURPLE & 0x00FFFFFF) | 0x44000000) : 0x337A6E71);
         power.setBackground(ring);
         title.setText(on ? "Rupsy is ON" : "Rupsy is OFF");
-        sub.setText(on ? "Replying " + Store.awayText(this) : "Pick how long below, or tap the circle");
+        sub.setText(on ? "Replying " + Store.awayText(this) : Store.awayExpired(this)
+                ? "The time you picked is over. Tap the circle to start again" : "Pick how long below, or tap the circle");
 
         // time choices
         chips.removeAllViews();
@@ -289,7 +299,7 @@ public class MainActivity extends Activity {
                 getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()),
                 Store.aiReady(this),
                 ReplyService.connected()};
-        String[] names = {"Access", "Alerts", "Battery", "AI key", "Live"};
+        String[] names = {"Access", "Alerts", "Battery", "AI key", "Connected"};
         leds.removeAllViews();
         boolean all = true;
         for (int i = 0; i < ok.length; i++) {
@@ -301,12 +311,13 @@ public class MainActivity extends Activity {
             cell.setPadding(0, dp(4), 0, dp(4));
             TextView bulb = new TextView(this);
             GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.OVAL);
+            g.setShape(GradientDrawable.RECTANGLE);
+            g.setCornerRadius(dp(5));
             g.setColor(ok[i] ? 0xFF22C55E : (Ui.dark ? 0xFF4A4144 : 0xFFCFC5C7));
             // a soft glow around a lit light
-            g.setStroke(dp(5), ok[i] ? 0x6622C55E : 0x00000000);
+            g.setStroke(dp(3), ok[i] ? 0x6622C55E : 0x00000000);
             bulb.setBackground(g);
-            cell.addView(bulb, new LinearLayout.LayoutParams(dp(30), dp(30)));
+            cell.addView(bulb, new LinearLayout.LayoutParams(dp(20), dp(20)));
             TextView label = Ui.text(this, names[i], 11, ok[i] ? Ui.INK : Ui.GREY);
             label.setGravity(Gravity.CENTER);
             cell.addView(label, Ui.wide(this, 6));
