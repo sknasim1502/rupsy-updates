@@ -36,6 +36,8 @@ import java.util.TreeSet;
 public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
+    // apps whose people are shown (everything starts closed)
+    private final Set<String> openApps = new java.util.HashSet<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int ticks;
     // looks again quickly for a few seconds after opening (the reply service needs a moment to reconnect)
@@ -286,25 +288,35 @@ public class MainActivity extends Activity {
         if (Store.appOn(this, "whatsapp")) byApp.put("whatsapp", new ArrayList<>());
         if (Store.appOn(this, "messenger")) byApp.put("messenger", new ArrayList<>());
         for (String key : chats) byApp.computeIfAbsent(Store.groupOf(Store.pkgOf(key)), k -> new ArrayList<>()).add(key);
-        list.addView(Ui.text(this, "Tap a name to change it. VIP = replies even when Rupsy is OFF.", 12, Ui.GREY));
+        list.addView(Ui.text(this, "Tap an app to see its people. VIP = replies even when Rupsy is OFF.", 12, Ui.GREY));
         for (Map.Entry<String, List<String>> slot : byApp.entrySet()) {
-            String id = slot.getKey();
+            final String id = slot.getKey();
+            final boolean open = openApps.contains(id);
             String appTitle = id.equals("whatsapp") ? "WhatsApp" : id.equals("messenger") ? "Messenger" : Store.label(this, id);
             LinearLayout head = new LinearLayout(this);
             head.setGravity(Gravity.CENTER_VERTICAL);
+            head.setPadding(dp(16), dp(16), dp(16), dp(16));
+            head.setBackground(Ui.round(this, 16, Ui.CARD));
+            head.setElevation(dp(2));
             TextView dot = new TextView(this);
             GradientDrawable d = new GradientDrawable();
             d.setShape(GradientDrawable.OVAL);
             d.setColor(id.equals("whatsapp") ? 0xFF25D366 : id.equals("messenger") ? 0xFF0A84FF : Ui.ACCENT);
             dot.setBackground(d);
-            head.addView(dot, new LinearLayout.LayoutParams(dp(12), dp(12)));
-            TextView t = Ui.text(this, appTitle + "  (" + slot.getValue().size() + ")", 16, Ui.INK);
-            t.setPadding(dp(8), 0, 0, 0);
-            head.addView(t);
-            list.addView(head, Ui.wide(this, 18));
+            head.addView(dot, new LinearLayout.LayoutParams(dp(14), dp(14)));
+            TextView t = Ui.text(this, appTitle, 17, Ui.INK);
+            t.setPadding(dp(12), 0, 0, 0);
+            head.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            head.addView(Ui.text(this, slot.getValue().size() + (open ? "   \u25B4" : "   \u25BE"), 15, Ui.GREY));
+            head.setOnClickListener(v -> {
+                if (!openApps.remove(id)) openApps.add(id);
+                refresh();
+            });
+            list.addView(head, Ui.wide(this, 12));
+            if (!open) continue;
             if (slot.getValue().isEmpty()) {
                 list.addView(Ui.text(this, "Nobody yet. Names appear here after their first message.", 13, Ui.GREY),
-                        Ui.wide(this, 6));
+                        Ui.wide(this, 8));
             }
             for (String key : slot.getValue()) list.addView(card(key, appTitle), Ui.wide(this, 8));
         }
