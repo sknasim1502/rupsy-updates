@@ -33,6 +33,8 @@ jobs:
           fi
       - name: Build the APK
         if: steps.check.outputs.skip != 'true'
+        env:
+          RUPSY_DEFAULT_KEY: ${{ secrets.RUPSY_DEFAULT_KEY }}
         run: gradle -p AutoReply assembleDebug
       - name: Publish the release (every Rupsy app then shows an update)
         if: steps.check.outputs.skip != 'true'
