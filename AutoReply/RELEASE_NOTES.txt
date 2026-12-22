@@ -1,3 +1,4 @@
-Rupsy Version 2.5
-- Fixed: the "Connected" light stayed grey and Rupsy did not reply even though Notification access was on
-- Rupsy now forces Android to reconnect when it loses the connection (on opening the app, tapping the grey light, and every 15 minutes)
+Rupsy Version 2.6
+- A built-in AI key is included, so Rupsy works without adding your own key
+- You can still paste your own key in Settings to use it instead
+- Notification reconnect fix from 2.5 is included

@@ -87,7 +87,7 @@ public class DiagnosticsActivity extends Activity {
         line(ReplyService.connected(), ReplyService.connected() ? "Reply service is connected"
                 : "Reply service is not connected (tap Reconnect, or switch notification access off and on)");
         line(Store.enabled(this), Store.enabled(this) ? "Main button is ON" : "Main button is OFF");
-        line(!Store.apiKey(this).isEmpty(), Store.apiKey(this).isEmpty() ? "API key is missing" : "API key is saved");
+        line(!Store.apiKey(this).isEmpty(), Store.apiKey(this).isEmpty() ? "API key is missing" : (Store.usingBuiltInKey(this) ? "Using the built-in key" : "API key is saved"));
         boolean battery = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         line(battery, battery ? "Battery: no restriction" : "Battery is restricted (tap Settings, Keep running in background)");
 

@@ -221,7 +221,13 @@ final class Store {
     static boolean aiReady(Context c) { return !apiKey(c).isEmpty(); }
 
     // ---------- API key and personal notes ----------
-    static String apiKey(Context c) { return prefs(c).getString("api_key", ""); }
+    /** Your own key if you saved one, otherwise the key built into the app. */
+    static String apiKey(Context c) {
+        String own = ownKey(c);
+        return own.isEmpty() ? BuildConfig.DEFAULT_KEY : own;
+    }
+    static String ownKey(Context c) { return prefs(c).getString("api_key", ""); }
+    static boolean usingBuiltInKey(Context c) { return ownKey(c).isEmpty() && !BuildConfig.DEFAULT_KEY.isEmpty(); }
     static void setApiKey(Context c, String key) { prefs(c).edit().putString("api_key", key).apply(); }
     static String notes(Context c) {
         // drop the default line saved by older versions, it made every reply say "busy"

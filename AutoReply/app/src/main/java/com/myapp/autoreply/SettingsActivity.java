@@ -38,7 +38,9 @@ public class SettingsActivity extends Activity {
 
         root.addView(Ui.text(this, "API", 14, Ui.INK), Ui.wide(this, 20));
         apiKey = new EditText(this);
-        apiKey.setText(Store.apiKey(this));
+        apiKey.setText(Store.ownKey(this));
+        apiKey.setHint(Store.usingBuiltInKey(this) ? "Using the built-in key. Paste your own key here to use it instead." : "Paste your API key");
+        apiKey.setHintTextColor(Ui.GREY);
         apiKey.setSingleLine(true);
         apiKey.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         apiKey.setTextColor(Ui.INK);
