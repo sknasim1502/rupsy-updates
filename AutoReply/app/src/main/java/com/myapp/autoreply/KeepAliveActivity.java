@@ -65,7 +65,7 @@ public class KeepAliveActivity extends Activity {
                         Uri.parse("package:" + getPackageName()))));
         card("5. Reconnect now", "If Check problems says the service is not connected.", "Reconnect", () -> {
             try {
-                NotificationListenerService.requestRebind(new ComponentName(this, ReplyService.class));
+                ReplyService.forceRebind(this);
             } catch (Exception ignored) { }
             Toast.makeText(this, "Reconnecting, wait a few seconds", Toast.LENGTH_SHORT).show();
         });

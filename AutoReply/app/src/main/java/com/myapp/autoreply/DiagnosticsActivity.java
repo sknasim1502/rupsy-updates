@@ -43,7 +43,7 @@ public class DiagnosticsActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)), Ui.PURPLE), Ui.wide(this, 16));
         root.addView(Ui.button(this, "Reconnect", () -> {
             try {
-                NotificationListenerService.requestRebind(new ComponentName(this, ReplyService.class));
+                ReplyService.forceRebind(this);
             } catch (Exception ignored) { }
             Toast.makeText(this, "Reconnecting, wait a few seconds", Toast.LENGTH_SHORT).show();
         }, Ui.PURPLE), Ui.wide(this, 10));

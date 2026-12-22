@@ -23,7 +23,7 @@ public class WatchDog extends JobService {
 
     @Override public boolean onStartJob(JobParameters params) {
         try {
-            NotificationListenerService.requestRebind(new ComponentName(this, ReplyService.class));
+            ReplyService.forceRebind(this);
         } catch (Exception ignored) { }
         // also look for a new version of the app (at most every 6 hours)
         new Thread(() -> {

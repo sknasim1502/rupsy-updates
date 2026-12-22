@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.RemoteInput;
 import android.app.Person;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
@@ -381,6 +382,29 @@ public class ReplyService extends NotificationListenerService {
     }
 
     static boolean connected() { return running != null; }
+
+    private static long lastToggle;
+
+    /** Asks Android to reconnect. If that does nothing, switches the service off and on, which forces a reconnect. */
+    static void forceRebind(Context ctx) {
+        final Context c = ctx.getApplicationContext();
+        final ComponentName cn = new ComponentName(c, ReplyService.class);
+        try { NotificationListenerService.requestRebind(cn); } catch (Exception ignored) { }
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (running != null) return;
+            long now = System.currentTimeMillis();
+            if (now - lastToggle < 20_000) return;
+            lastToggle = now;
+            try {
+                android.content.pm.PackageManager pm = c.getPackageManager();
+                pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                Store.debug(c, "Forced reconnect (service switched off and on)");
+            } catch (Exception ignored) { }
+        }, 2500);
+    }
 
     /** Used by "Clear chat memory". */
     static void forget() {

@@ -11,7 +11,7 @@ public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent intent) {
         try {
             WatchDog.schedule(c);
-            NotificationListenerService.requestRebind(new ComponentName(c, ReplyService.class));
+            ReplyService.forceRebind(c);
             Store.debug(c, "Phone restarted or app updated: reconnecting");
         } catch (Throwable ignored) { }
     }

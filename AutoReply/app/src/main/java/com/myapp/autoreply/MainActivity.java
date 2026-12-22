@@ -41,11 +41,7 @@ public class MainActivity extends Activity {
     // looks again quickly for a few seconds after opening (the reply service needs a moment to reconnect)
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (ticks < 10 && !ReplyService.connected()) {
-                try {
-                    NotificationListenerService.requestRebind(new ComponentName(MainActivity.this, ReplyService.class));
-                } catch (Exception ignored) { }
-            }
+            if ((ticks == 0 || ticks == 6) && !ReplyService.connected()) ReplyService.forceRebind(MainActivity.this);
             refresh();
             ticks++;
             handler.postDelayed(this, ticks < 10 ? 1500 : 30_000);
@@ -178,7 +174,7 @@ public class MainActivity extends Activity {
         Store.prefs(this).registerOnSharedPreferenceChangeListener(live);
         // after an update Android sometimes forgets to reconnect the reply service
         try {
-            NotificationListenerService.requestRebind(new ComponentName(this, ReplyService.class));
+            ReplyService.forceRebind(this);
         } catch (Exception ignored) { }
         // look for a new version in the background
         android.content.Context app = getApplicationContext();
@@ -352,7 +348,7 @@ public class MainActivity extends Activity {
                 break;
             default:
                 try {
-                    NotificationListenerService.requestRebind(new ComponentName(this, ReplyService.class));
+                    ReplyService.forceRebind(this);
                 } catch (Exception ignored) { }
                 Toast.makeText(this, "Reconnecting, wait a few seconds. Still grey? Settings > Keep running guide",
                         Toast.LENGTH_LONG).show();

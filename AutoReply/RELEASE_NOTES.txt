@@ -1,4 +1,3 @@
-Rupsy Version 2.4
-- New logo: a chat bubble with R and a green "always online" dot
-- New opening animation: typing dots, the logo pops in, then the name
-- New app icon
+Rupsy Version 2.5
+- Fixed: the "Connected" light stayed grey and Rupsy did not reply even though Notification access was on
+- Rupsy now forces Android to reconnect when it loses the connection (on opening the app, tapping the grey light, and every 15 minutes)
