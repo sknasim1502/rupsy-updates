@@ -1,8 +1,4 @@
-Rupsy Version 2.3
-- Replies now wait a natural 2-4 seconds (short) or 4-7 seconds (long) before sending
-- ON / OFF button is bigger and in the middle of the Home screen
-- Permission lights are smaller, with square corners
-- Home footer: Developed by SHEIKH MD NASIM (the version number is in Settings)
-- About you: "Copy helper prompt" for ChatGPT or any AI, and "Paste from clipboard"
-- Fixed: after closing the app from recent apps, it showed Not connected for too long
-- The ON button now starts "Always" by default, and says when your chosen time is over
+Rupsy Version 2.4
+- New logo: a chat bubble with R and a green "always online" dot
+- New opening animation: typing dots, the logo pops in, then the name
+- New app icon
