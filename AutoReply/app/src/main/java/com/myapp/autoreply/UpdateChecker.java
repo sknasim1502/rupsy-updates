@@ -115,7 +115,24 @@ final class UpdateChecker {
         } catch (Exception ignored) { }
     }
 
-    static File apkFile(Context c) { return new File(c.getExternalFilesDir(null), "update.apk"); }
+    /** One file name for each version, so an old download can never be mistaken for the new one. */
+    static File apkFile(Context c) { return new File(c.getExternalFilesDir(null), "update-" + available(c) + ".apk"); }
+
+    private static void deleteOldApks(Context c) {
+        File[] all = c.getExternalFilesDir(null).listFiles();
+        if (all == null) return;
+        for (File f : all) if (f.getName().startsWith("update") && f.getName().endsWith(".apk")) f.delete();
+    }
+
+    /** True if the downloaded file really is the version we expect. */
+    static boolean apkMatches(Context c) {
+        try {
+            android.content.pm.PackageInfo i = c.getPackageManager().getPackageArchiveInfo(apkFile(c).getPath(), 0);
+            return i != null && i.getLongVersionCode() == available(c);
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     static void download(Context c) {
         SharedPreferences p = Store.prefs(c);
@@ -124,11 +141,11 @@ final class UpdateChecker {
         DownloadManager dm = c.getSystemService(DownloadManager.class);
         long old = p.getLong("upd_id", -1);
         if (old != -1) { try { dm.remove(old); } catch (Exception ignored) { } }
-        apkFile(c).delete();
+        deleteOldApks(c);
         DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url))
                 .setTitle("Rupsy update")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-                .setDestinationInExternalFilesDir(c, null, "update.apk");
+                .setDestinationInExternalFilesDir(c, null, apkFile(c).getName());
         p.edit().putLong("upd_id", dm.enqueue(r)).putLong("upd_for", available(c)).apply();
     }
 

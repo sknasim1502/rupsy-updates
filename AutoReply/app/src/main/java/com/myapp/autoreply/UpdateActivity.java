@@ -94,6 +94,11 @@ public class UpdateActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
             return;
         }
+        if (!UpdateChecker.apkMatches(this)) {
+            UpdateChecker.apkFile(this).delete();
+            Toast.makeText(this, "The downloaded file is not the new version. Tap Download update again", Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", UpdateChecker.apkFile(this));
             startActivity(new Intent(Intent.ACTION_VIEW)

@@ -1,2 +1,2 @@
-Rupsy Version 2.8
-- Home now shows only the apps (WhatsApp, Messenger, ...). Tap an app to see the people inside it
+Rupsy Version 2.9
+- Fixed: the update could install the old version again (2.6) instead of the new one
