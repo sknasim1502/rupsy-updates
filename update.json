@@ -1,6 +1,6 @@
 {
-  "code": 25,
-  "name": "Rupsy Version 2.7",
-  "notes": "Rupsy Version 2.7\n- The built-in AI now works through the Rupsy server, so no AI key is stored inside the app\n- First time you open the app it asks if you agree to share your phone model with the developer\n- You can still use your own AI key (Settings), and turn the developer server on or off there\n",
-  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v25/Rupsy-2.7.apk"
+  "code": 26,
+  "name": "Rupsy Version 2.8",
+  "notes": "Rupsy Version 2.8\n- Home now shows only the apps (WhatsApp, Messenger, ...). Tap an app to see the people inside it\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v26/Rupsy-2.8.apk"
 }
