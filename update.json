@@ -1,6 +1,6 @@
 {
-  "code": 22,
-  "name": "Rupsy Version 2.4",
-  "notes": "Rupsy Version 2.4\n- New logo: a chat bubble with R and a green \"always online\" dot\n- New opening animation: typing dots, the logo pops in, then the name\n- New app icon\n",
-  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v22/Rupsy-2.4.apk"
+  "code": 23,
+  "name": "Rupsy Version 2.5",
+  "notes": "Rupsy Version 2.5\n- Fixed: the \"Connected\" light stayed grey and Rupsy did not reply even though Notification access was on\n- Rupsy now forces Android to reconnect when it loses the connection (on opening the app, tapping the grey light, and every 15 minutes)\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v23/Rupsy-2.5.apk"
 }
