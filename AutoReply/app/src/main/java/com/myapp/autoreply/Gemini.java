@@ -107,15 +107,20 @@ final class Gemini {
     }
 
     private static String call(String model, String key, JSONObject body) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(BASE + model + ":generateContent").openConnection();
+        boolean viaServer = key.startsWith(Server.MARK);
+        HttpURLConnection c = (HttpURLConnection) new URL(viaServer ? Server.URL + "/gen"
+                : BASE + model + ":generateContent").openConnection();
         c.setConnectTimeout(10_000);
         c.setReadTimeout(20_000);
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json");
-        c.setRequestProperty("x-goog-api-key", key);
+        if (!viaServer) c.setRequestProperty("x-goog-api-key", key);
+        // through the server the phone sends its random id and the request; the server adds the AI key
+        JSONObject sent = viaServer ? new JSONObject().put("id", key.substring(Server.MARK.length()))
+                .put("model", model).put("body", body) : body;
         try (OutputStream out = c.getOutputStream()) {
-            out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            out.write(sent.toString().getBytes(StandardCharsets.UTF_8));
         }
         int code = c.getResponseCode();
         if (code != 200) throw new HttpError(code, detail(c));

@@ -24,7 +24,7 @@ final class Store {
     // ---------- Away timer: Rupsy replies only until a time you choose ----------
     static final String[] AWAY_NAMES = {"1 hour", "3 hours", "Till morning", "Always"};
     static long awayUntil(Context c) { return prefs(c).getLong("away_until", 0); }
-    static boolean enabled(Context c) { return awayUntil(c) > System.currentTimeMillis(); }
+    static boolean enabled(Context c) { return awayUntil(c) > System.currentTimeMillis() && !Server.blocked(c); }
     static int awayChoice(Context c) { return prefs(c).getInt("away_choice", 3); }
     /** The time you picked has run out. */
     static boolean awayExpired(Context c) {
@@ -128,7 +128,7 @@ final class Store {
     static boolean isOn(Context c, String key) {
         int m = mode(c, key);
         // VIP people get replies even when Rupsy is OFF
-        return (enabled(c) || m == VIP) && appOn(c, groupOf(pkgOf(key))) && m != OFF && !paused(c, key);
+        return (enabled(c) || m == VIP) && !Server.blocked(c) && appOn(c, groupOf(pkgOf(key))) && m != OFF && !paused(c, key);
     }
 
     // ---------- pause, schedule, and other reply rules ----------
@@ -221,13 +221,14 @@ final class Store {
     static boolean aiReady(Context c) { return !apiKey(c).isEmpty(); }
 
     // ---------- API key and personal notes ----------
-    /** Your own key if you saved one, otherwise the key built into the app. */
+    /** Your own key if you saved one, otherwise the built-in AI through the developer's server (if you agreed). */
     static String apiKey(Context c) {
         String own = ownKey(c);
-        return own.isEmpty() ? BuildConfig.DEFAULT_KEY : own;
+        if (!own.isEmpty()) return own;
+        return Server.active() && Server.agreed(c) ? Server.MARK + Server.id(c) : "";
     }
     static String ownKey(Context c) { return prefs(c).getString("api_key", ""); }
-    static boolean usingBuiltInKey(Context c) { return ownKey(c).isEmpty() && !BuildConfig.DEFAULT_KEY.isEmpty(); }
+    static boolean usingBuiltInKey(Context c) { return ownKey(c).isEmpty() && !apiKey(c).isEmpty(); }
     static void setApiKey(Context c, String key) { prefs(c).edit().putString("api_key", key).apply(); }
     static String notes(Context c) {
         // drop the default line saved by older versions, it made every reply say "busy"

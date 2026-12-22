@@ -181,9 +181,11 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 UpdateChecker.checkIfDue(app);
+                Server.ping(app);
                 runOnUiThread(this::refresh);
             } catch (Throwable ignored) { }
         }).start();
+        askAboutServer();
         ticks = 0;
         handler.post(tick);
     }
@@ -195,6 +197,32 @@ public class MainActivity extends Activity {
     }
 
     /** Without this Android may stop the app after a while. */
+    /** First time only: tells the person what the developer's server gets, and lets them say no. */
+    private void askAboutServer() {
+        if (!Server.active() || Server.asked(this)) return;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Before you start")
+                .setMessage("Rupsy can use the developer's server. If you agree:\n\n"
+                        + "\u2022 The developer sees a random ID, your phone model and name, the app version and when you last used Rupsy. "
+                        + "Nothing else about you.\n"
+                        + "\u2022 The built-in AI works without your own key. The messages Rupsy answers and your About you text "
+                        + "pass through the server on their way to Google Gemini. The server does not save them.\n"
+                        + "\u2022 The developer can stop Rupsy on a phone.\n\n"
+                        + "If you say No, Rupsy never contacts the server and only works with your own AI key. "
+                        + "You can change this later in Settings.")
+                .setCancelable(false)
+                .setPositiveButton("I agree", (d, w) -> {
+                    Server.setAgreed(this, true);
+                    new Thread(() -> { Server.ping(getApplicationContext()); runOnUiThread(this::refresh); }).start();
+                    refresh();
+                })
+                .setNegativeButton("No, use my own key", (d, w) -> {
+                    Server.setAgreed(this, false);
+                    refresh();
+                })
+                .show();
+    }
+
     private void askBatteryPermission() {
         try {
             if (!getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
@@ -212,7 +240,8 @@ public class MainActivity extends Activity {
         GradientDrawable ring = on ? Ui.round(this, 90, Ui.PURPLE, Ui.PINK) : Ui.round(this, 90, Ui.NEUTRAL, 0xFF554B4E);
         ring.setStroke(dp(8), on ? ((Ui.PURPLE & 0x00FFFFFF) | 0x44000000) : 0x337A6E71);
         power.setBackground(ring);
-        title.setText(on ? "Rupsy is ON" : "Rupsy is OFF");
+        title.setText(Server.blocked(this) ? "Rupsy is stopped" : on ? "Rupsy is ON" : "Rupsy is OFF");
+        if (Server.blocked(this)) sub.setText(Server.blockMessage(this)); else
         sub.setText(on ? "Replying " + Store.awayText(this) : Store.awayExpired(this)
                 ? "The time you picked is over. Tap the circle to start again" : "Pick how long below, or tap the circle");
 

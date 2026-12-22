@@ -9,14 +9,10 @@ android {
         // the built-in AI library needs Android 12 or newer
         minSdk 31
         targetSdk 34
-        versionCode 24
-        versionName "2.6"
+        versionCode 25
+        versionName "2.7"
                 ndk { abiFilters 'arm64-v8a' }
-        // built-in key comes from the build machine's secret, it is never written in the source
-        def builtIn = System.getenv("RUPSY_DEFAULT_KEY") ?: ""
-        buildConfigField "String", "DEFAULT_KEY", "\"" + builtIn + "\""
     }
-    buildFeatures { buildConfig true }
     signingConfigs {
         debug {
             storeFile file('my.keystore')

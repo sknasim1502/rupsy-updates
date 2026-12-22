@@ -1,4 +1,4 @@
-Rupsy Version 2.6
-- A built-in AI key is included, so Rupsy works without adding your own key
-- You can still paste your own key in Settings to use it instead
-- Notification reconnect fix from 2.5 is included
+Rupsy Version 2.7
+- The built-in AI now works through the Rupsy server, so no AI key is stored inside the app
+- First time you open the app it asks if you agree to share your phone model with the developer
+- You can still use your own AI key (Settings), and turn the developer server on or off there

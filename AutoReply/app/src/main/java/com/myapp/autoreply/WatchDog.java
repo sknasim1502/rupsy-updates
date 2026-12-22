@@ -27,7 +27,8 @@ public class WatchDog extends JobService {
         } catch (Exception ignored) { }
         // also look for a new version of the app (at most every 6 hours)
         new Thread(() -> {
-            try { UpdateChecker.checkIfDue(getApplicationContext()); } catch (Throwable ignored) { }
+            try { UpdateChecker.checkIfDue(getApplicationContext());
+                Server.ping(getApplicationContext()); } catch (Throwable ignored) { }
             jobFinished(params, false);
         }).start();
         return true;
