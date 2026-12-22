@@ -1,6 +1,6 @@
 {
-  "code": 26,
-  "name": "Rupsy Version 2.8",
-  "notes": "Rupsy Version 2.8\n- Home now shows only the apps (WhatsApp, Messenger, ...). Tap an app to see the people inside it\n",
-  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v26/Rupsy-2.8.apk"
+  "code": 27,
+  "name": "Rupsy Version 2.9",
+  "notes": "Rupsy Version 2.9\n- Fixed: the update could install the old version again (2.6) instead of the new one\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v27/Rupsy-2.9.apk"
 }
