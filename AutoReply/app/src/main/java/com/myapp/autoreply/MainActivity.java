@@ -18,6 +18,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -38,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
     private LedRing ledRing;
+    private TextView musicSub, musicStop;
     private Boolean ringOn;
     // apps whose people are shown (everything starts closed)
     private final Set<String> openApps = new java.util.HashSet<>();
@@ -156,8 +158,13 @@ public class MainActivity extends Activity {
         LinearLayout mt = new LinearLayout(this);
         mt.setOrientation(LinearLayout.VERTICAL);
         mt.addView(Ui.text(this, "Music", 17, Ui.INK));
-        mt.addView(Ui.text(this, "Listen to YouTube Music inside Rupsy", 12, Ui.GREY));
+        musicSub = Ui.text(this, "Listen to YouTube Music inside Rupsy", 12, Ui.GREY);
+        mt.addView(musicSub);
         music.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
+        musicStop = Ui.text(this, "\u25A0 Stop", 14, Ui.ACCENT);
+        musicStop.setPadding(dp(10), dp(8), dp(14), dp(8));
+        musicStop.setOnClickListener(v -> { MusicPlayer.stop(); refresh(); });
+        music.addView(musicStop);
         music.addView(Ui.text(this, "Open  \u203A", 15, Ui.ACCENT));
         music.setOnClickListener(v -> startActivity(new Intent(this, MusicActivity.class)));
         body.addView(music, Ui.wide(this, 12));
@@ -264,6 +271,10 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = Store.enabled(this);
+        boolean playing = MusicPlayer.active();
+        musicSub.setText(playing ? "\u266B Playing now" : "Listen to YouTube Music inside Rupsy");
+        musicSub.setTextColor(playing ? Ui.ACCENT : Ui.GREY);
+        musicStop.setVisibility(playing ? View.VISIBLE : View.GONE);
         power.setText(on ? "ON" : "OFF");
         ledRing.setColors(Ui.PINK, Ui.dark ? 0x33FFFFFF : 0x26000000);
         if (ringOn == null || ringOn != on) { ledRing.setOn(on, true); ringOn = on; }

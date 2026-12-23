@@ -7,17 +7,15 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-/** YouTube Music inside Rupsy. It is the normal YouTube Music website, nothing is changed or blocked. */
+/** YouTube Music inside Rupsy. The normal website, nothing is changed or blocked. Minimize keeps the music playing. */
 public class MusicActivity extends Activity {
     private WebView web;
 
@@ -32,34 +30,32 @@ public class MusicActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(8), dp(8), dp(8), dp(8));
-        TextView close = Ui.text(this, "\u2715", 20, Ui.INK);
-        close.setPadding(dp(14), dp(8), dp(14), dp(8));
-        close.setContentDescription("Close music");
-        close.setOnClickListener(v -> finish());
-        bar.addView(close);
-        TextView title = Ui.text(this, "\u266B  Music", 18, Ui.INK);
-        bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView app = Ui.text(this, "Open app", 14, Ui.ACCENT);
-        app.setPadding(dp(14), dp(8), dp(14), dp(8));
+        bar.setPadding(dp(6), dp(8), dp(6), dp(8));
+        TextView minimize = Ui.text(this, "\u2304", 26, Ui.INK);
+        minimize.setPadding(dp(14), 0, dp(14), 0);
+        minimize.setContentDescription("Minimize, the music keeps playing");
+        minimize.setOnClickListener(v -> finish());
+        bar.addView(minimize);
+        bar.addView(Ui.text(this, "\u266B  Music", 18, Ui.INK), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView app = Ui.text(this, "App", 14, Ui.ACCENT);
+        app.setPadding(dp(12), dp(8), dp(12), dp(8));
         app.setOnClickListener(v -> openOfficialApp());
         bar.addView(app);
+        TextView stop = Ui.text(this, "\u25A0 Stop", 14, Ui.ACCENT);
+        stop.setPadding(dp(12), dp(8), dp(12), dp(8));
+        stop.setOnClickListener(v -> { MusicPlayer.stop(); finish(); });
+        bar.addView(stop);
         root.addView(bar);
 
         ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
 
-        web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        s.setLoadWithOverviewMode(true);
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        web.setWebViewClient(new WebViewClient() {
+        LinearLayout slot = new LinearLayout(this);
+        root.addView(slot, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+
+        web = MusicPlayer.get(this, new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String host = r.getUrl().getHost() == null ? "" : r.getUrl().getHost();
                 boolean inside = host.endsWith("youtube.com") || host.endsWith("google.com")
@@ -69,16 +65,13 @@ public class MusicActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) { }
                 return true;
             }
-        });
-        web.setWebChromeClient(new WebChromeClient() {
+        }, new WebChromeClient() {
             @Override public void onProgressChanged(WebView v, int p) {
                 progress.setProgress(p);
                 progress.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
             }
         });
-        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
-        setContentView(root);
-        if (state != null) web.restoreState(state); else web.loadUrl("https://music.youtube.com/");
+        MusicPlayer.attach(this, slot, new LinearLayout.LayoutParams(-1, -1));
     }
 
     private void openOfficialApp() {
@@ -89,18 +82,13 @@ public class MusicActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
-    }
-
     @Override public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
     @Override protected void onDestroy() {
-        // leaving with the close button or back stops the music
-        web.destroy();
+        // only take the page off the screen: the music keeps playing until you press Stop
+        MusicPlayer.detach();
         super.onDestroy();
     }
 }

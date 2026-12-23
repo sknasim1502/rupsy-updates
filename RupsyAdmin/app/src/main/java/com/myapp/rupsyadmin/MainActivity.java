@@ -51,11 +51,6 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(PAGE);
         w.setNavigationBarColor(PAGE);
-        w.getInsetsController().setSystemBarsAppearance(
-                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         // nobody can screenshot the list of users
         w.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll = new ScrollView(this);
@@ -65,6 +60,15 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18), dp(20), dp(18), dp(30));
         scroll.addView(root);
         setContentView(scroll);
+        // light status bar icons (the controller only exists after the content is set)
+        try {
+            android.view.WindowInsetsController c = w.getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        } catch (Throwable ignored) { }
         password = prefs().getString("pw", "");
         if (password.isEmpty()) login(""); else load();
     }
