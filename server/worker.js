@@ -13,6 +13,7 @@ async function setup(env) {
   ).run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)").run();
   try { await env.DB.prepare("ALTER TABLE devices ADD COLUMN limit_override INTEGER").run(); } catch (e) { /* already there */ }
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS fails (ip TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run();
   ready = true;
 }
 
@@ -104,7 +105,18 @@ export default {
       // ---- admin page and its actions
       if (path === "/admin") return new Response(ADMIN_PAGE, { headers: { "content-type": "text/html; charset=utf-8" } });
       if (path.startsWith("/admin/")) {
-        if (!env.ADMIN_PASSWORD || !same(req.headers.get("x-admin") || "", env.ADMIN_PASSWORD)) return json({ error: "wrong password" }, 401);
+        // too many wrong passwords from one place: wait 15 minutes
+        const ip = req.headers.get("cf-connecting-ip") || "unknown";
+        const nowMs = Date.now();
+        const f = await env.DB.prepare("SELECT n, t FROM fails WHERE ip=?1").bind(ip).first();
+        const recent = f && nowMs - f.t < 15 * 60000;
+        if (recent && f.n >= 8) return json({ error: "Too many wrong passwords. Wait 15 minutes." }, 429);
+        if (!env.ADMIN_PASSWORD || !same(req.headers.get("x-admin") || "", env.ADMIN_PASSWORD)) {
+          await env.DB.prepare("INSERT INTO fails (ip, n, t) VALUES (?1, ?2, ?3) ON CONFLICT(ip) DO UPDATE SET n=?2, t=?3")
+            .bind(ip, (recent ? f.n : 0) + 1, nowMs).run();
+          return json({ error: "wrong password" }, 401);
+        }
+        if (f) await env.DB.prepare("DELETE FROM fails WHERE ip=?1").bind(ip).run();
         if (path === "/admin/list") {
           const today = new Date().toISOString().slice(0, 10);
           const rows = await env.DB.prepare("SELECT id, model, name, ver, first_seen, last_seen, blocked, msg, limit_override, CASE WHEN calls_day=?1 THEN calls ELSE 0 END AS today, total_calls FROM devices ORDER BY last_seen DESC LIMIT 1000").bind(today).all();
