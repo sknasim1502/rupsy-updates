@@ -83,7 +83,7 @@ public class UpdateActivity extends Activity {
                     + (d[0] == 1 ? "\nDownloading... " + d[1] + "%" : d[0] == 2 ? "\nDownloaded. Ready to install."
                     : d[0] == 3 ? "\nDownload failed, try again." : ""));
         }
-        notes.setText(update ? Store.prefs(this).getString("update_notes", "") : "");
+        notes.setText("");
         download.setVisibility(update && d[0] != 1 && d[0] != 2 ? android.view.View.VISIBLE : android.view.View.GONE);
         install.setVisibility(update && d[0] == 2 ? android.view.View.VISIBLE : android.view.View.GONE);
     }

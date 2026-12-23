@@ -48,6 +48,20 @@ final class Gemini {
             + "Use an emoji only if the sender uses emojis, and never more than one. "
             + "Do not repeat words or phrases you used in earlier replies.";
 
+    private static final String POLITE =
+            " HOW TO ADDRESS PEOPLE (this overrides the casual tone above for the form of address): "
+            + "be respectful to everyone at first. In Bangla (or Banglish) always use the polite 'apni' form "
+            + "(apni, apnar, korben, bolun, ashben) and never 'tui' or 'tumi' with someone you are not told is a close friend. "
+            + "Elders and seniors must never be addressed with 'tui'. Switch to 'tumi' only if the person asks for it "
+            + "(for example 'tumi bolo'), or the owner's mood for this person says friendly or close friend, or this person is marked as partner. "
+            + "Use 'tui' only if the owner's mood says close friend and the person already uses 'tui' with the owner. "
+            + "Once the person asked to be called 'tumi', keep using 'tumi' for the rest of the chat. "
+            + "In English, be polite and warm the same way. ";
+    private static final String FIRST_MESSAGE =
+            " This is the first message from this person. Greet them politely and warmly (for example Assalamu alaikum or Hello, "
+            + "matching their language), answer what they wrote clearly and kindly, and make them feel the message was received "
+            + "and welcome. Stay polite and respectful. ";
+
     private static final String PARTNER_RULES =
             " The owner marked this person as their partner: be affectionate and romantic, never sexually explicit. "
             + "If anything suggests this person is under 18, do not be romantic.";
@@ -60,7 +74,11 @@ final class Gemini {
 
     /** The instructions given to the AI, online and offline. */
     static String system(String notes, boolean partner, boolean group, String style) {
-        return RULES + HUMAN + (partner ? PARTNER_RULES : OTHER_RULES) + (group ? GROUP_RULES : "")
+        return system(notes, partner, group, style, false);
+    }
+
+    static String system(String notes, boolean partner, boolean group, String style, boolean first) {
+        return RULES + HUMAN + POLITE + (first ? FIRST_MESSAGE : "") + (partner ? PARTNER_RULES : OTHER_RULES) + (group ? GROUP_RULES : "")
                 + "\nOwner's notes: " + notes
                 + (style.isEmpty() ? "" : "\nHow to talk to this person (the owner's choice): " + style);
     }
@@ -69,6 +87,8 @@ final class Gemini {
     static String ask(String key, String notes, boolean partner, boolean group, String style, List<String[]> turns) throws Exception {
         JSONArray contents = new JSONArray();
         boolean started = false;
+        boolean hasOwnerTurn = false;
+        for (String[] t : turns) if (t[0].equals("model")) hasOwnerTurn = true;
         for (String[] t : turns) {
             // the conversation sent to the AI starts with the other person
             started = started || t[0].equals("user");
@@ -81,7 +101,7 @@ final class Gemini {
             contents.put(message);
         }
         JSONObject body = new JSONObject()
-                .put("systemInstruction", content(system(notes, partner, group, style)))
+                .put("systemInstruction", content(system(notes, partner, group, style, !hasOwnerTurn)))
                 .put("contents", contents)
                 // kom chinta = druto uttor
                 .put("generationConfig", new JSONObject()

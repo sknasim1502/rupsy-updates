@@ -18,6 +18,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.view.Gravity;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -36,6 +37,8 @@ import java.util.TreeSet;
 public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
+    private LedRing ledRing;
+    private Boolean ringOn;
     // apps whose people are shown (everything starts closed)
     private final Set<String> openApps = new java.util.HashSet<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -56,7 +59,6 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         Ui.init(this);
-        Ui.redBar(this);
         WatchDog.schedule(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -64,23 +66,26 @@ public class MainActivity extends Activity {
         // ---- header
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(16), dp(14), dp(8), dp(22));
-        header.setBackground(Ui.roundBottom(this, 28, Ui.PURPLE, Ui.PINK));
-        header.setElevation(dp(6));
+        header.setPadding(dp(20), dp(18), dp(16), dp(6));
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.logo);
+        logo.setPadding(dp(8), dp(8), dp(8), dp(8));
+        logo.setBackground(Ui.round(this, 15, Ui.PURPLE, Ui.PINK));
+        logo.setElevation(dp(4));
         header.addView(logo, new LinearLayout.LayoutParams(dp(46), dp(46)));
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(dp(12), 0, 0, 0);
-        titles.addView(Ui.text(this, "Rupsy", 24, Color.WHITE));
-        titles.addView(Ui.text(this, "Always There to Reply", 12, 0xCCFFFFFF));
+        titles.setPadding(dp(14), 0, 0, 0);
+        titles.addView(Ui.text(this, "Rupsy", 26, Ui.INK));
+        titles.addView(Ui.text(this, "Always There to Reply", 12, Ui.GREY));
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView menu = Ui.text(this, "\u22EE", 30, Color.WHITE);
-        menu.setPadding(dp(18), 0, dp(18), 0);
+        TextView menu = Ui.text(this, "\u22EE", 24, Ui.INK);
+        menu.setGravity(Gravity.CENTER);
+        menu.setBackground(Ui.round(this, 15, Ui.CARD));
+        menu.setElevation(dp(2));
         menu.setContentDescription("Settings");
         menu.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        header.addView(menu);
+        header.addView(menu, new LinearLayout.LayoutParams(dp(44), dp(44)));
         root.addView(header);
 
         LinearLayout body = new LinearLayout(this);
@@ -108,9 +113,13 @@ public class MainActivity extends Activity {
             if (Store.enabled(this)) askBatteryPermission();
             refresh();
         });
-        LinearLayout.LayoutParams circle = new LinearLayout.LayoutParams(dp(170), dp(170));
-        circle.topMargin = dp(8);
-        hero.addView(power, circle);
+        FrameLayout holder = new FrameLayout(this);
+        ledRing = new LedRing(this);
+        holder.addView(ledRing, new FrameLayout.LayoutParams(-1, -1));
+        holder.addView(power, new FrameLayout.LayoutParams(dp(168), dp(168), Gravity.CENTER));
+        LinearLayout.LayoutParams circle = new LinearLayout.LayoutParams(dp(248), dp(248));
+        circle.topMargin = dp(4);
+        hero.addView(holder, circle);
         title = Ui.text(this, "", 22, Ui.INK);
         title.setGravity(Gravity.CENTER);
         hero.addView(title, Ui.wide(this, 18));
@@ -135,6 +144,23 @@ public class MainActivity extends Activity {
         ledHint.setGravity(Gravity.CENTER);
         ledCard.addView(ledHint, Ui.wide(this, 10));
         body.addView(ledCard, Ui.wide(this, 12));
+
+        // ---- music: opens YouTube Music
+        LinearLayout music = new LinearLayout(this);
+        music.setGravity(Gravity.CENTER_VERTICAL);
+        music.setPadding(dp(16), dp(14), dp(16), dp(14));
+        music.setBackground(Ui.round(this, 20, Ui.CARD));
+        music.setElevation(dp(2));
+        TextView note = Ui.text(this, "\u266B", 26, Ui.ACCENT);
+        music.addView(note, new LinearLayout.LayoutParams(dp(40), -2));
+        LinearLayout mt = new LinearLayout(this);
+        mt.setOrientation(LinearLayout.VERTICAL);
+        mt.addView(Ui.text(this, "Music", 17, Ui.INK));
+        mt.addView(Ui.text(this, "Listen to YouTube Music inside Rupsy", 12, Ui.GREY));
+        music.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
+        music.addView(Ui.text(this, "Open  \u203A", 15, Ui.ACCENT));
+        music.setOnClickListener(v -> startActivity(new Intent(this, MusicActivity.class)));
+        body.addView(music, Ui.wide(this, 12));
 
         // ---- which apps Rupsy replies on
         apps = new LinearLayout(this);
@@ -239,6 +265,8 @@ public class MainActivity extends Activity {
     private void refresh() {
         boolean on = Store.enabled(this);
         power.setText(on ? "ON" : "OFF");
+        ledRing.setColors(Ui.PINK, Ui.dark ? 0x33FFFFFF : 0x26000000);
+        if (ringOn == null || ringOn != on) { ledRing.setOn(on, true); ringOn = on; }
         GradientDrawable ring = on ? Ui.round(this, 90, Ui.PURPLE, Ui.PINK) : Ui.round(this, 90, Ui.NEUTRAL, 0xFF554B4E);
         ring.setStroke(dp(8), on ? ((Ui.PURPLE & 0x00FFFFFF) | 0x44000000) : 0x337A6E71);
         power.setBackground(ring);

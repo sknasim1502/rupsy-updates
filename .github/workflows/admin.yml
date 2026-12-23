@@ -1,0 +1,43 @@
+name: Build Rupsy Admin
+on:
+  push:
+    paths:
+      - 'RupsyAdmin/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Read the version
+        run: |
+          echo "CODE=$(grep -oP 'versionCode \K[0-9]+' RupsyAdmin/app/build.gradle)" >> "$GITHUB_ENV"
+          echo "NAME=$(grep -oP 'versionName "\K[^"]+' RupsyAdmin/app/build.gradle)" >> "$GITHUB_ENV"
+      - name: Stop if this version is already published
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/admin-v$CODE" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the APK
+        if: steps.check.outputs.skip != 'true'
+        run: gradle -p RupsyAdmin assembleDebug
+      - name: Publish (a pre-release, so it never replaces the Rupsy update)
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp RupsyAdmin/app/build/outputs/apk/debug/app-debug.apk "Rupsy-Admin-$NAME.apk"
+          gh release create "admin-v$CODE" "Rupsy-Admin-$NAME.apk" --repo "$GITHUB_REPOSITORY" \
+            --prerelease --title "Rupsy Admin $NAME" --notes "Rupsy Admin"

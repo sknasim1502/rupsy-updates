@@ -1,2 +1,1 @@
-Rupsy Version 2.9
-- Fixed: the update could install the old version again (2.6) instead of the new one
+Rupsy Version 3.0

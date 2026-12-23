@@ -12,7 +12,8 @@ import android.widget.Toast;
 /** How to talk to one person: pick a mood or write your own. */
 public class MoodActivity extends Activity {
     private static final String[][] PRESETS = {
-            {"Friendly", "Warm, friendly and casual, like a close friend."},
+            {"Friendly", "Warm, friendly and casual. You may call them tumi."},
+            {"Close friend", "Very casual, like a close friend of the same age. You may use tumi or tui."},
             {"Funny", "Playful and funny. Crack light jokes and tease gently."},
             {"Professional", "Polite, clear and professional. No slang."},
             {"Caring", "Gentle and caring. Comfort them when they feel low."},

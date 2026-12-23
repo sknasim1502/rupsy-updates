@@ -108,7 +108,7 @@ final class UpdateChecker {
             nm.notify(3, new Notification.Builder(c, "updates")
                     .setSmallIcon(R.drawable.ic_tile)
                     .setContentTitle("Rupsy update available")
-                    .setContentText(name + " - tap to download and install")
+                    .setContentText("A new version is ready. Tap to install")
                     .setContentIntent(open)
                     .setAutoCancel(true)
                     .build());
