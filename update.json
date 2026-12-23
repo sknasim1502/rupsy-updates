@@ -1,6 +1,6 @@
 {
-  "code": 27,
-  "name": "Rupsy Version 2.9",
-  "notes": "Rupsy Version 2.9\n- Fixed: the update could install the old version again (2.6) instead of the new one\n",
-  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v27/Rupsy-2.9.apk"
+  "code": 28,
+  "name": "Rupsy Version 3.0",
+  "notes": "Rupsy Version 3.0\n",
+  "url": "https://github.com/sknasim1502/rupsy-updates/releases/download/v28/Rupsy-3.0.apk"
 }
