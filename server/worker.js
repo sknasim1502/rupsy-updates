@@ -11,12 +11,25 @@ async function setup(env) {
   await env.DB.prepare(
     "CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, model TEXT, name TEXT, ver TEXT, first_seen INTEGER, last_seen INTEGER, blocked INTEGER DEFAULT 0, msg TEXT DEFAULT '', calls_day TEXT DEFAULT '', calls INTEGER DEFAULT 0, total_calls INTEGER DEFAULT 0)"
   ).run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)").run();
+  try { await env.DB.prepare("ALTER TABLE devices ADD COLUMN limit_override INTEGER").run(); } catch (e) { /* already there */ }
   ready = true;
 }
 
+async function getConfig(env) {
+  const rows = await env.DB.prepare("SELECT k, v FROM config").all();
+  const cfg = {};
+  for (const r of rows.results) cfg[r.k] = r.v;
+  return cfg;
+}
+async function setConfig(env, k, v) {
+  await env.DB.prepare("INSERT INTO config (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v=?2").bind(k, String(v)).run();
+}
+const modelOk = (m) => /^[a-z0-9.\-]{3,60}$/.test(m || "");
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
-const clean = (v, n = 60) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").slice(0, n);
+const clean = (v, n = 60) => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").slice(0, n);
 const validId = (id) => typeof id === "string" && /^[A-Za-z0-9-]{8,64}$/.test(id);
 
 async function register(env, d) {
@@ -59,7 +72,8 @@ export default {
         const d = await req.json();
         if (!validId(d.id)) return json({ error: "bad id" }, 400);
         const row = await register(env, d);
-        return json({ blocked: !!row.blocked, message: row.msg || "" });
+        const cfg = await getConfig(env);
+        return json({ blocked: !!row.blocked, message: row.msg || "", announce: cfg.announce || "", announce_id: parseInt(cfg.announce_id || "0", 10) });
       }
 
       // ---- AI reply through the server (the Gemini key stays here)
@@ -67,17 +81,19 @@ export default {
         const raw = await req.text();
         if (raw.length > 3_000_000) return json({ error: { message: "too big" } }, 413);
         const d = JSON.parse(raw);
-        if (!validId(d.id) || !/^[a-z0-9.\-]{3,60}$/.test(d.model || "")) return json({ error: { message: "bad request" } }, 400);
+        if (!validId(d.id) || !modelOk(d.model)) return json({ error: { message: "bad request" } }, 400);
         const row = await touch(env, d.id);
         if (row.blocked) return json({ error: { message: "blocked: " + (row.msg || "") } }, 403);
         const today = new Date().toISOString().slice(0, 10);
-        const limit = parseInt(env.DAILY_LIMIT || "200", 10);
-        const r = await env.DB.prepare("SELECT calls_day, calls FROM devices WHERE id=?1").bind(d.id).first();
+        const r = await env.DB.prepare("SELECT calls_day, calls, limit_override FROM devices WHERE id=?1").bind(d.id).first();
+        const limit = r.limit_override != null ? r.limit_override : parseInt(env.DAILY_LIMIT || "200", 10);
+        const cfg = await getConfig(env);
+        const model = modelOk(cfg.model) ? cfg.model : d.model;
         const used = r.calls_day === today ? r.calls : 0;
         if (used >= limit) return json({ error: { message: "Daily limit reached" } }, 403);
         await env.DB.prepare("UPDATE devices SET calls_day=?2, calls=?3, total_calls=total_calls+1 WHERE id=?1")
           .bind(d.id, today, used + 1).run();
-        const res = await fetch(GEMINI + d.model + ":generateContent", {
+        const res = await fetch(GEMINI + model + ":generateContent", {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
           body: JSON.stringify(d.body),
@@ -91,7 +107,7 @@ export default {
         if (!env.ADMIN_PASSWORD || !same(req.headers.get("x-admin") || "", env.ADMIN_PASSWORD)) return json({ error: "wrong password" }, 401);
         if (path === "/admin/list") {
           const today = new Date().toISOString().slice(0, 10);
-          const rows = await env.DB.prepare("SELECT id, model, name, ver, first_seen, last_seen, blocked, msg, CASE WHEN calls_day=?1 THEN calls ELSE 0 END AS today, total_calls FROM devices ORDER BY last_seen DESC LIMIT 1000").bind(today).all();
+          const rows = await env.DB.prepare("SELECT id, model, name, ver, first_seen, last_seen, blocked, msg, limit_override, CASE WHEN calls_day=?1 THEN calls ELSE 0 END AS today, total_calls FROM devices ORDER BY last_seen DESC LIMIT 1000").bind(today).all();
           return json({ devices: rows.results });
         }
         if (path === "/admin/set" && req.method === "POST") {
@@ -100,6 +116,28 @@ export default {
           await env.DB.prepare("UPDATE devices SET blocked=?2, msg=?3 WHERE id=?1")
             .bind(d.id, d.blocked ? 1 : 0, clean(d.msg, 200)).run();
           return json({ ok: true });
+        }
+        if (path === "/admin/limit" && req.method === "POST") {
+          const d = await req.json();
+          if (!validId(d.id)) return json({ error: "bad id" }, 400);
+          const v = d.limit === null || d.limit === "" || d.limit === undefined ? null : Math.max(0, Math.min(100000, parseInt(d.limit, 10) || 0));
+          await env.DB.prepare("UPDATE devices SET limit_override=?2 WHERE id=?1").bind(d.id, v).run();
+          return json({ ok: true });
+        }
+        if (path === "/admin/config") {
+          if (req.method === "POST") {
+            const d = await req.json();
+            if (typeof d.announce === "string") {
+              await setConfig(env, "announce", clean(d.announce, 500));
+              await setConfig(env, "announce_id", Math.floor(Date.now() / 1000));
+            }
+            if (typeof d.model === "string") {
+              if (d.model !== "" && !modelOk(d.model)) return json({ error: "bad model name" }, 400);
+              await setConfig(env, "model", d.model);
+            }
+          }
+          const cfg = await getConfig(env);
+          return json({ announce: cfg.announce || "", announce_id: parseInt(cfg.announce_id || "0", 10), model: cfg.model || "" });
         }
         if (path === "/admin/delete" && req.method === "POST") {
           const d = await req.json();

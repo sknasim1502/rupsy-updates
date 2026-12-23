@@ -166,12 +166,79 @@ public class MainActivity extends Activity {
         }), wide(14));
     }
 
+    private JSONObject config = new JSONObject();
+
     private void load() {
         call("/admin/list", null, r -> {
             JSONArray arr = r.optJSONArray("devices");
             if (arr == null) { toast("Could not read the list"); return; }
-            show(arr);
+            call("/admin/config", null, c -> { config = c; show(arr); });
         });
+    }
+
+    /** A card with a text box and buttons for the announcement and the AI model. */
+    private LinearLayout settingsCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setBackground(shape(20, Color.WHITE));
+        card.setElevation(dp(2));
+        card.addView(text("Message to everyone", 16, INK, true));
+        String current = config.optString("announce");
+        card.addView(text(current.isEmpty() ? "No message is showing now." : "Showing now: " + current, 12, GREY, false), wide(2));
+        EditText msg = new EditText(this);
+        msg.setHint("Write a message for all phones");
+        msg.setMinLines(2);
+        msg.setGravity(Gravity.TOP);
+        msg.setBackground(shape(12, PAGE));
+        msg.setPadding(dp(12), dp(10), dp(12), dp(10));
+        card.addView(msg, wide(8));
+        LinearLayout row = new LinearLayout(this);
+        row.addView(button("Send to all", RED, () -> {
+            String t = msg.getText().toString().trim();
+            if (t.isEmpty()) { toast("Write a message first"); return; }
+            saveConfig("announce", t);
+        }));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.leftMargin = dp(8);
+        row.addView(button("Clear", 0xFF8F8386, () -> saveConfig("announce", "")), lp);
+        card.addView(row, wide(8));
+
+        card.addView(text("AI model", 16, INK, true), wide(18));
+        card.addView(text("Empty = the app decides. Example: gemini-3.5-flash-lite", 12, GREY, false), wide(2));
+        EditText model = new EditText(this);
+        model.setSingleLine(true);
+        model.setText(config.optString("model"));
+        model.setBackground(shape(12, PAGE));
+        model.setPadding(dp(12), dp(10), dp(12), dp(10));
+        card.addView(model, wide(8));
+        card.addView(button("Save model", RED, () -> saveConfig("model", model.getText().toString().trim())), wide(8));
+        return card;
+    }
+
+    private void saveConfig(String key, String value) {
+        try {
+            call("/admin/config", new JSONObject().put(key, value), r -> {
+                if (r.has("error")) toast(r.optString("error")); else { toast("Saved"); load(); }
+            });
+        } catch (Exception ignored) { }
+    }
+
+    private void askLimit(String id, int current) {
+        EditText n = new EditText(this);
+        n.setInputType(InputType.TYPE_CLASS_NUMBER);
+        n.setHint("Empty = normal limit");
+        if (current >= 0) n.setText(String.valueOf(current));
+        n.setPadding(dp(20), dp(12), dp(20), dp(12));
+        new AlertDialog.Builder(this).setTitle("AI replies per day for this phone")
+                .setView(n)
+                .setPositiveButton("Save", (d, w) -> {
+                    String v = n.getText().toString().trim();
+                    try {
+                        call("/admin/limit", new JSONObject().put("id", id).put("limit", v.isEmpty() ? JSONObject.NULL : Integer.parseInt(v)), r -> load());
+                    } catch (Exception ignored) { }
+                })
+                .setNegativeButton("Cancel", null).show();
     }
 
     private void show(JSONArray arr) {
@@ -209,6 +276,7 @@ public class MainActivity extends Activity {
         stats.addView(text(d1 + " active in 24 hours   \u2022   " + d7 + " in 7 days", 14, INK, false), wide(10));
         stats.addView(text(blocked + " stopped   \u2022   " + calls + " AI replies today", 14, INK, false), wide(2));
         root.addView(stats, wide(16));
+        root.addView(settingsCard(), wide(12));
 
         for (JSONObject x : list) {
             final String id = x.optString("id");
@@ -229,13 +297,19 @@ public class MainActivity extends Activity {
                     13, online ? 0xFF0B8A62 : GREY, false), wide(4));
             card.addView(text("Joined " + DateFormat.getDateInstance().format(new Date(x.optLong("first_seen")))
                     + "   \u2022   AI today " + x.optInt("today") + ", total " + x.optInt("total_calls"), 12, GREY, false), wide(2));
-            card.addView(text("ID " + id.substring(0, Math.min(8, id.length())), 12, GREY, false), wide(2));
+            final int lim = x.isNull("limit_override") ? -1 : x.optInt("limit_override");
+            card.addView(text("ID " + id.substring(0, Math.min(8, id.length())) + "   \u2022   limit "
+                    + (lim < 0 ? "normal" : lim + " a day"), 12, GREY, false), wide(2));
             if (stopped) {
                 String m = x.optString("msg");
                 card.addView(text("Stopped" + (m.isEmpty() ? "" : ": " + m), 13, RED, true), wide(6));
             }
             LinearLayout row = new LinearLayout(this);
             row.addView(button(stopped ? "Start again" : "Stop this phone", stopped ? 0xFF12B886 : RED, () -> toggle(id, stopped)));
+            TextView limit = button("Limit", CORAL, () -> askLimit(id, lim));
+            LinearLayout.LayoutParams lp0 = new LinearLayout.LayoutParams(-2, -2);
+            lp0.leftMargin = dp(8);
+            row.addView(limit, lp0);
             TextView del = button("Remove", 0xFF8F8386, () -> remove(id));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.leftMargin = dp(8);

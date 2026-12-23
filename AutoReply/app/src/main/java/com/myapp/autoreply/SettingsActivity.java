@@ -54,17 +54,6 @@ public class SettingsActivity extends Activity {
         root.addView(row("About you", aboutStatus, () ->
                 startActivity(new Intent(this, ProfileActivity.class))), Ui.wide(this, 12));
 
-        if (Server.active()) {
-            TextView share = Ui.text(this, "", 14, Ui.INK);
-            share.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-            share.setBackground(Ui.round(this, 12, Ui.CARD));
-            Runnable paint = () -> share.setText("Developer server: " + (Server.agreed(this) ? "ON" : "OFF")
-                    + "\nTap to change. ON = built-in AI works and the developer sees your phone model.");
-            paint.run();
-            share.setOnClickListener(v -> { Server.setAgreed(this, !Server.agreed(this)); paint.run(); });
-            root.addView(share, Ui.wide(this, 12));
-        }
-
         root.addView(Ui.button(this, "Save", () -> {
             Store.setApiKey(this, apiKey.getText().toString().trim());
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();

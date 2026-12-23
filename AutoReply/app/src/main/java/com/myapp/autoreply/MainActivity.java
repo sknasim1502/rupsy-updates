@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
     private LedRing ledRing;
-    private TextView musicSub, musicStop;
+    private LinearLayout noteBox;
     private Boolean ringOn;
     // apps whose people are shown (everything starts closed)
     private final Set<String> openApps = new java.util.HashSet<>();
@@ -97,6 +97,9 @@ public class MainActivity extends Activity {
         banner = new LinearLayout(this);
         banner.setOrientation(LinearLayout.VERTICAL);
         body.addView(banner);
+        noteBox = new LinearLayout(this);
+        noteBox.setOrientation(LinearLayout.VERTICAL);
+        body.addView(noteBox);
 
         // ---- ON / OFF circle and how long
         LinearLayout hero = new LinearLayout(this);
@@ -146,28 +149,6 @@ public class MainActivity extends Activity {
         ledHint.setGravity(Gravity.CENTER);
         ledCard.addView(ledHint, Ui.wide(this, 10));
         body.addView(ledCard, Ui.wide(this, 12));
-
-        // ---- music: opens YouTube Music
-        LinearLayout music = new LinearLayout(this);
-        music.setGravity(Gravity.CENTER_VERTICAL);
-        music.setPadding(dp(16), dp(14), dp(16), dp(14));
-        music.setBackground(Ui.round(this, 20, Ui.CARD));
-        music.setElevation(dp(2));
-        TextView note = Ui.text(this, "\u266B", 26, Ui.ACCENT);
-        music.addView(note, new LinearLayout.LayoutParams(dp(40), -2));
-        LinearLayout mt = new LinearLayout(this);
-        mt.setOrientation(LinearLayout.VERTICAL);
-        mt.addView(Ui.text(this, "Music", 17, Ui.INK));
-        musicSub = Ui.text(this, "Listen to YouTube Music inside Rupsy", 12, Ui.GREY);
-        mt.addView(musicSub);
-        music.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
-        musicStop = Ui.text(this, "\u25A0 Stop", 14, Ui.ACCENT);
-        musicStop.setPadding(dp(10), dp(8), dp(14), dp(8));
-        musicStop.setOnClickListener(v -> { MusicPlayer.stop(); refresh(); });
-        music.addView(musicStop);
-        music.addView(Ui.text(this, "Open  \u203A", 15, Ui.ACCENT));
-        music.setOnClickListener(v -> startActivity(new Intent(this, MusicActivity.class)));
-        body.addView(music, Ui.wide(this, 12));
 
         // ---- which apps Rupsy replies on
         apps = new LinearLayout(this);
@@ -237,25 +218,39 @@ public class MainActivity extends Activity {
         if (!Server.active() || Server.asked(this)) return;
         new android.app.AlertDialog.Builder(this)
                 .setTitle("Before you start")
-                .setMessage("Rupsy can use the developer's server. If you agree:\n\n"
+                .setMessage("Rupsy keeps in touch with the developer's server:\n\n"
                         + "\u2022 The developer sees a random ID, your phone model and name, the app version and when you last used Rupsy. "
                         + "Nothing else about you.\n"
-                        + "\u2022 The built-in AI works without your own key. The messages Rupsy answers and your About you text "
-                        + "pass through the server on their way to Google Gemini. The server does not save them.\n"
-                        + "\u2022 The developer can stop Rupsy on a phone.\n\n"
-                        + "If you say No, Rupsy never contacts the server and only works with your own AI key. "
-                        + "You can change this later in Settings.")
+                        + "\u2022 If you do not add your own AI key in Settings, the built-in AI is used. The messages Rupsy answers and your "
+                        + "About you text pass through the server on their way to Google Gemini. The server does not save them. "
+                        + "If you add your own key, your key is used.\n"
+                        + "\u2022 The developer can stop Rupsy on a phone.")
                 .setCancelable(false)
-                .setPositiveButton("I agree", (d, w) -> {
-                    Server.setAgreed(this, true);
+                .setPositiveButton("OK", (d, w) -> {
+                    Server.noticeSeen(this);
                     new Thread(() -> { Server.ping(getApplicationContext()); runOnUiThread(this::refresh); }).start();
                     refresh();
                 })
-                .setNegativeButton("No, use my own key", (d, w) -> {
-                    Server.setAgreed(this, false);
-                    refresh();
-                })
                 .show();
+    }
+
+    /** A message from the developer, shown until you press OK. */
+    private void paintNote() {
+        noteBox.removeAllViews();
+        String text = Server.announcement(this);
+        if (text.isEmpty()) return;
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+        card.setBackground(Ui.round(this, 20, Ui.CARD));
+        card.setElevation(dp(2));
+        card.addView(Ui.text(this, "Message from the developer", 13, Ui.ACCENT));
+        card.addView(Ui.text(this, text, 15, Ui.INK), Ui.wide(this, 6));
+        TextView ok = Ui.text(this, "OK", 15, Ui.ACCENT);
+        ok.setPadding(0, dp(10), dp(10), dp(4));
+        ok.setOnClickListener(v -> { Server.announcementSeen(this); paintNote(); });
+        card.addView(ok);
+        noteBox.addView(card, Ui.wide(this, 12));
     }
 
     private void askBatteryPermission() {
@@ -271,10 +266,7 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = Store.enabled(this);
-        boolean playing = MusicPlayer.active();
-        musicSub.setText(playing ? "\u266B Playing now" : "Listen to YouTube Music inside Rupsy");
-        musicSub.setTextColor(playing ? Ui.ACCENT : Ui.GREY);
-        musicStop.setVisibility(playing ? View.VISIBLE : View.GONE);
+        paintNote();
         power.setText(on ? "ON" : "OFF");
         ledRing.setColors(Ui.PINK, Ui.dark ? 0x33FFFFFF : 0x26000000);
         if (ringOn == null || ringOn != on) { ledRing.setOn(on, true); ringOn = on; }

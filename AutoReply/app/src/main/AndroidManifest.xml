@@ -25,7 +25,6 @@
             </intent-filter>
         </activity>
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" />
-        <activity android:name=".MusicActivity" android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout" />
         <activity android:name=".SettingsActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MoodActivity" android:windowSoftInputMode="adjustResize" />

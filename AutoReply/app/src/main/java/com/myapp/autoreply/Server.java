@@ -34,10 +34,12 @@ final class Server {
         return id;
     }
 
-    static boolean asked(Context c) { return p(c).contains("agree"); }
-    static boolean agreed(Context c) { return p(c).getBoolean("agree", false); }
-    static void setAgreed(Context c, boolean yes) {
-        p(c).edit().putBoolean("agree", yes).putLong("last_ping", 0).apply();
+    /** The notice about what the developer sees has been shown once. */
+    static boolean asked(Context c) { return p(c).getBoolean("notice_ok", false); }
+    /** The server is always used: your own API key if you saved one, otherwise the built-in AI. */
+    static boolean agreed(Context c) { return active(); }
+    static void noticeSeen(Context c) {
+        p(c).edit().putBoolean("notice_ok", true).putLong("last_ping", 0).apply();
     }
 
     static boolean blocked(Context c) { return p(c).getBoolean("blocked", false); }
@@ -46,11 +48,21 @@ final class Server {
         return m.isEmpty() ? "The developer has stopped this app." : m;
     }
 
-    /** Says hello to the server (at most once an hour). Call from a background thread. */
+    /** A message from the developer that this phone has not closed yet (empty = none). */
+    static String announcement(Context c) {
+        long id = p(c).getLong("announce_id", 0);
+        if (id == 0 || id <= p(c).getLong("announce_seen", 0)) return "";
+        return p(c).getString("announce", "");
+    }
+    static void announcementSeen(Context c) {
+        p(c).edit().putLong("announce_seen", p(c).getLong("announce_id", 0)).apply();
+    }
+
+    /** Says hello to the server (at most once in 10 minutes). Call from a background thread. */
     static void ping(Context c) {
         if (!active() || !agreed(c)) return;
         long now = System.currentTimeMillis();
-        if (now - p(c).getLong("last_ping", 0) < 60 * 60 * 1000L) return;
+        if (now - p(c).getLong("last_ping", 0) < 10 * 60 * 1000L) return;
         try {
             String name = Settings.Global.getString(c.getContentResolver(), "device_name");
             JSONObject body = new JSONObject()
@@ -72,6 +84,8 @@ final class Server {
                 JSONObject r = new JSONObject(s.next());
                 p(c).edit().putBoolean("blocked", r.optBoolean("blocked"))
                         .putString("block_msg", r.optString("message"))
+                        .putString("announce", r.optString("announce"))
+                        .putLong("announce_id", r.optLong("announce_id"))
                         .putLong("last_ping", now).apply();
             }
         } catch (Exception ignored) {

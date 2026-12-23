@@ -50,7 +50,8 @@ public class ReplyService extends NotificationListenerService {
             "\\b(urgent|emergency|hospital|accident)\\b|জরুরি|হাসপাতাল", Pattern.CASE_INSENSITIVE);
     // money, addresses and meeting up: you answer these yourself
     static final Pattern SENSITIVE = Pattern.compile(
-            "\\b(taka|tk|loan|bkash|bikash|nagad|rocket|money|dhar|address|thikana|location|lokation|meet|dekha)\\b"
+            "\\b(taka|tk|loan|bkash|bikash|nagad|rocket|money|dhar|address|thikana|location|lokation|meet|dekha|order|orders|buy|purchase|price|dam|delivery|cod|booking|payment|advance|invoice)\\b"
+            + "|\\u0985\\u09b0\\u09cd\\u09a1\\u09be\\u09b0|\\u09a6\\u09be\\u09ae|\\u09a1\\u09c7\\u09b2\\u09bf\\u09ad\\u09be\\u09b0\\u09bf|\\u0995\\u09bf\\u09a8\\u09ac|\\u0995\\u09bf\\u09a8\\u09a4\\u09c7|\\u09aa\\u09c7\\u09ae\\u09c7\\u09a8\\u09cd\\u099f|\\u09ac\\u09c1\\u0995\\u09bf\\u0982|\\u098f\\u09a1\\u09ad\\u09be\\u09a8\\u09cd\\u09b8|\\u0985\\u0997\\u09cd\\u09b0\\u09bf\\u09ae"
             + "|\u099f\u09be\u0995\u09be|\u09a7\u09be\u09b0|\u09ac\u09bf\u0995\u09be\u09b6|\u09a8\u0997\u09a6"
             + "|\u09a0\u09bf\u0995\u09be\u09a8\u09be|\u09b2\u09cb\u0995\u09c7\u09b6\u09a8|\u09a6\u09c7\u0996\u09be",
             Pattern.CASE_INSENSITIVE);
@@ -167,8 +168,8 @@ public class ReplyService extends NotificationListenerService {
             return;
         }
         if (Store.alertSensitive(this) && SENSITIVE.matcher(text).find()) {
-            Store.debug(this, name + ": money / address / meeting word, not answered (you get an alert)");
-            alert(name, "Money, address or meeting: answer this one yourself.", key);
+            Store.debug(this, name + ": money / address / meeting / order word, not answered (you get an alert)");
+            alert(name, "Money, address, meeting or an order: answer this one yourself.", key);
             return;
         }
         if (URGENT.matcher(text).find()) alert(name, "This message looks urgent.");
@@ -214,7 +215,10 @@ public class ReplyService extends NotificationListenerService {
         // keeps the phone awake until the reply is sent, even with the screen off
         PowerManager.WakeLock lock = getSystemService(PowerManager.class)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mynah:reply");
-        lock.acquire(150_000);
+        lock.acquire(300_000);
+        PowerManager pm = getSystemService(PowerManager.class);
+        Store.debug(this, name + ": working on it (" + (pm.isInteractive() ? "screen on" : "screen off")
+                + (pm.isDeviceIdleMode() ? ", doze" : "") + (pm.isIgnoringBatteryOptimizations(getPackageName()) ? "" : ", battery NOT free") + ")");
         String notes = Store.notes(this);
         boolean group = Store.isGroup(key);
         boolean partner = !group && Store.mode(this, key) == Store.PARTNER;
@@ -224,10 +228,10 @@ public class ReplyService extends NotificationListenerService {
         network.execute(() -> {
             String reply = fixed;
             String error = null;
-            // try again twice before giving up
-            for (int attempt = 0; attempt < 3 && reply == null; attempt++) {
+            // the network can be slow to wake up with the screen off, so try a few times
+            for (int attempt = 0; attempt < 5 && reply == null; attempt++) {
                 try {
-                    if (attempt > 0) Thread.sleep(attempt * 5000L);
+                    if (attempt > 0) Thread.sleep(attempt * 6000L);
                     reply = Brain.reply(this, apiKey, notes, partner, group, style, turns);
                 } catch (Throwable e) {
                     error = e.getMessage();

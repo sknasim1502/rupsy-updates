@@ -57,6 +57,11 @@ final class Gemini {
             + "Use 'tui' only if the owner's mood says close friend and the person already uses 'tui' with the owner. "
             + "Once the person asked to be called 'tumi', keep using 'tumi' for the rest of the chat. "
             + "In English, be polite and warm the same way. ";
+    private static final String NO_COMMIT =
+            " NEVER place, accept, confirm or promise an order, purchase, booking, payment, price, delivery or any deal, "
+            + "and never say that something is ordered, booked or done. You cannot do these. If the message is about them, "
+            + "do not agree to anything: say politely that the owner will answer personally soon. "
+            + "Never click, sign up, or agree to anything on the owner's behalf. ";
     private static final String FIRST_MESSAGE =
             " This is the first message from this person. Greet them politely and warmly (for example Assalamu alaikum or Hello, "
             + "matching their language), answer what they wrote clearly and kindly, and make them feel the message was received "
@@ -78,7 +83,7 @@ final class Gemini {
     }
 
     static String system(String notes, boolean partner, boolean group, String style, boolean first) {
-        return RULES + HUMAN + POLITE + (first ? FIRST_MESSAGE : "") + (partner ? PARTNER_RULES : OTHER_RULES) + (group ? GROUP_RULES : "")
+        return RULES + HUMAN + POLITE + NO_COMMIT + (first ? FIRST_MESSAGE : "") + (partner ? PARTNER_RULES : OTHER_RULES) + (group ? GROUP_RULES : "")
                 + "\nOwner's notes: " + notes
                 + (style.isEmpty() ? "" : "\nHow to talk to this person (the owner's choice): " + style);
     }
