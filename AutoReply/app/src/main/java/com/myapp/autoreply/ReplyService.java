@@ -460,7 +460,7 @@ public class ReplyService extends NotificationListenerService {
 
     private String senderName(Bundle message) {
         Object person = message.get("sender_person");
-        if (person instanceof Person && ((Person) person).getName() != null) return ((Person) person).getName().toString();
+        if (Build.VERSION.SDK_INT >= 28 && person instanceof Person && ((Person) person).getName() != null) return ((Person) person).getName().toString();
         CharSequence sender = message.getCharSequence("sender");
         return sender == null ? null : sender.toString();
     }

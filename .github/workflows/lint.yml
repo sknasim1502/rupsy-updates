@@ -1,0 +1,24 @@
+name: Lint check
+on:
+  push:
+    branches: [lint-check]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Lint
+        run: gradle -p AutoReply lintDebug --continue || true
+      - name: Show problems for old phones
+        run: |
+          f=AutoReply/app/build/reports/lint-results-debug.txt
+          ls AutoReply/app/build/reports || true
+          grep -B1 -A3 "NewApi\|InlinedApi" "$f" | head -150 || echo "no NewApi problems"
+          echo "=== summary ==="; tail -5 "$f" || true
