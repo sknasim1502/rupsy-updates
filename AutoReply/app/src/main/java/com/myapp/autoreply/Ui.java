@@ -11,19 +11,21 @@ import android.view.WindowInsetsController;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Small helpers for the colourful look. */
+/** Shared visual system for Rupsy. Theme and accent are resolved from saved preferences. */
 final class Ui {
-    // the colours change with light / dark mode; call Ui.init(this) first thing in every screen
     static final int GREEN = 0xFF12B886, ROSE = 0xFF8E44AD, GOLD = 0xFFF59F00, NEUTRAL = 0xFF7A6E71;
-    /** deep, light, and the lighter shade used for text in dark mode */
+    // Index 0 is retained for users who selected the legacy red accent. New installs default to Azure (index 1).
     static final int[][] ACCENTS = {
-            {0xFFC8102E, 0xFFFF5A5F, 0xFFFF6B74}, {0xFF1C6DD0, 0xFF4DABF7, 0xFF6CB6FF},
-            {0xFF0B8A62, 0xFF38D9A9, 0xFF4CD7A8}, {0xFF7B2CBF, 0xFFB388EB, 0xFFC39BFF},
-            {0xFFE8590C, 0xFFFFA94D, 0xFFFFA45C}};
-    static final String[] ACCENT_NAMES = {"Red", "Blue", "Green", "Purple", "Orange"};
-    static int PURPLE = 0xFFC8102E, PINK = 0xFFFF5A5F;
+            {0xFFC8102E, 0xFFFF5A5F, 0xFFFF6B74},
+            {0xFF087BCB, 0xFF02A0F9, 0xFF69C5FF},
+            {0xFF0B8A62, 0xFF38D9A9, 0xFF4CD7A8},
+            {0xFF7B2CBF, 0xFFB388EB, 0xFFC39BFF},
+            {0xFFE8590C, 0xFFFFA94D, 0xFFFFA45C}
+    };
+    static final String[] ACCENT_NAMES = {"Legacy Red", "Azure Blue", "Green", "Purple", "Orange"};
+    static int PURPLE = 0xFF087BCB, PINK = 0xFF02A0F9;
     static boolean dark;
-    static int ACCENT = 0xFFC8102E, PAGE = 0xFFFFF6F5, CARD = 0xFFFFFFFF, INK = 0xFF2B1517, GREY = 0xFF9A8F92;
+    static int ACCENT = 0xFF087BCB, PAGE = 0xFFF3F8FC, CARD = 0xFFFFFFFF, INK = 0xFF102331, GREY = 0xFF718391;
 
     static boolean wantDark(Context c) {
         int t = Store.theme(c);
@@ -39,14 +41,21 @@ final class Ui {
         PURPLE = pal[0];
         PINK = pal[1];
         if (dark) {
-            ACCENT = pal[2]; PAGE = 0xFF140C0D; CARD = 0xFF241618; INK = 0xFFF6EBEC; GREY = 0xFFB3A4A7;
+            ACCENT = pal[2];
+            PAGE = 0xFF08131D;
+            CARD = 0xFF122331;
+            INK = 0xFFEAF4FA;
+            GREY = 0xFFA4B6C4;
         } else {
-            ACCENT = pal[0]; PAGE = 0xFFFFF6F5; CARD = 0xFFFFFFFF; INK = 0xFF2B1517; GREY = 0xFF9A8F92;
+            ACCENT = pal[0];
+            PAGE = 0xFFF2F8FC;
+            CARD = 0xFFFFFFFF;
+            INK = 0xFF102331;
+            GREY = 0xFF718391;
         }
         bars(a, PAGE, !dark);
     }
 
-    /** Red status bar with white icons, for the home screen. */
     static void redBar(Activity a) { bars(a, PURPLE, false); }
 
     private static void bars(Activity a, int color, boolean lightIcons) {
@@ -77,7 +86,6 @@ final class Ui {
         return d;
     }
 
-    /** Rounded only at the bottom, for the header. */
     static GradientDrawable roundBottom(Context c, int radius, int... colors) {
         GradientDrawable d = round(c, 0, colors);
         float r = dp(c, radius);
