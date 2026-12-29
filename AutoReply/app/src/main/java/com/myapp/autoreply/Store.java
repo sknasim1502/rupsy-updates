@@ -174,6 +174,7 @@ final class Store {
     static JSONArray logs(Context c) {
         try { return new JSONArray(prefs(c).getString("log", "[]")); } catch (Exception e) { return new JSONArray(); }
     }
+    static void clearLogs(Context c) { prefs(c).edit().remove("log").apply(); }
     static void debug(Context c, String text) {
         try {
             JSONArray old = new JSONArray(prefs(c).getString("debug", "[]"));
