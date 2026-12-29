@@ -11,7 +11,6 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
@@ -27,16 +26,41 @@ public class SettingsActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         Ui.init(this);
-        // no screenshots or screen recording of this page
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
+        root.setBackgroundColor(Ui.PAGE);
 
-        root.addView(Ui.text(this, "Settings", 24, Ui.ACCENT));
+        root.addView(Ui.text(this, "Settings", 26, Ui.INK));
+        root.addView(Ui.text(this, "Make Rupsy work the way you prefer.", 14, Ui.GREY), Ui.wide(this, 5));
 
-        root.addView(Ui.text(this, "API", 14, Ui.INK), Ui.wide(this, 20));
+        root.addView(Ui.text(this, "Appearance", 16, Ui.INK), Ui.wide(this, 22));
+        root.addView(Ui.text(this, "Choose how Rupsy looks.", 13, Ui.GREY), Ui.wide(this, 4));
+        LinearLayout themes = new LinearLayout(this);
+        themes.setOrientation(LinearLayout.HORIZONTAL);
+        themes.setWeightSum(3);
+        String[] themeNames = {"System", "Light", "Dark"};
+        for (int i = 0; i < themeNames.length; i++) {
+            final int selected = i;
+            TextView option = Ui.text(this, themeNames[i], 14, Store.theme(this) == i ? Color.WHITE : Ui.INK);
+            option.setGravity(Gravity.CENTER);
+            option.setPadding(Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4), Ui.dp(this, 14));
+            option.setBackground(Ui.round(this, 12, Store.theme(this) == i ? Ui.PURPLE : Ui.CARD));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) lp.leftMargin = Ui.dp(this, 8);
+            themes.addView(option, lp);
+            option.setOnClickListener(v -> {
+                Store.setTheme(this, selected);
+                Ui.init(this);
+                recreate();
+            });
+        }
+        root.addView(themes, Ui.wide(this, 10));
+
+        root.addView(Ui.text(this, "AI provider · Gemini", 16, Ui.INK), Ui.wide(this, 24));
+        root.addView(Ui.text(this, "Use your own Gemini API key, or the built-in server option if available.", 13, Ui.GREY), Ui.wide(this, 4));
         apiKey = new EditText(this);
         apiKey.setText(Store.ownKey(this));
         apiKey.setHint(Store.usingBuiltInKey(this) ? "Using the built-in key. Paste your own key here to use it instead." : "Paste your API key");
@@ -47,18 +71,16 @@ public class SettingsActivity extends Activity {
         apiKey.setBackground(Ui.round(this, 12, Ui.CARD));
         int p = Ui.dp(this, 14);
         apiKey.setPadding(p, p, p, p);
-        root.addView(apiKey, Ui.wide(this, 6));
+        root.addView(apiKey, Ui.wide(this, 8));
 
-        // the text itself is on its own page, so nothing private shows here
         aboutStatus = Ui.text(this, "", 13, Ui.GREY);
         root.addView(row("About you", aboutStatus, () ->
                 startActivity(new Intent(this, ProfileActivity.class))), Ui.wide(this, 12));
 
-        root.addView(Ui.button(this, "Save", () -> {
+        root.addView(Ui.button(this, "Save AI settings", () -> {
             Store.setApiKey(this, apiKey.getText().toString().trim());
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
-            finish();
-        }, Ui.PURPLE, Ui.PINK), Ui.wide(this, 20));
+        }, Ui.PURPLE, Ui.PINK), Ui.wide(this, 16));
 
         updateStatus = Ui.text(this, "", 13, Ui.GREY);
         root.addView(row("Keep running guide", Ui.text(this, "If Rupsy stops when the app is closed", 13, Ui.GREY), () ->
@@ -69,11 +91,17 @@ public class SettingsActivity extends Activity {
                 startActivity(new Intent(this, UpdateActivity.class))), Ui.wide(this, 12));
 
         root.addView(Ui.button(this, "Clear chat memory", () -> {
-            Memory.clear(this);
-            ReplyService.forget();
-            Toast.makeText(this, "Memory cleared", Toast.LENGTH_SHORT).show();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Clear chat memory?")
+                    .setMessage("This removes the conversation context stored locally on this phone. This cannot be undone.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Clear memory", (d, w) -> {
+                        Memory.clear(this);
+                        ReplyService.forget();
+                        Toast.makeText(this, "Memory cleared", Toast.LENGTH_SHORT).show();
+                    }).show();
         }, Ui.NEUTRAL), Ui.wide(this, 28));
-        root.addView(Ui.text(this, "Rupsy  \u2022  Version " + UpdateChecker.currentName(this) + "  \u2022  Developed by SHEIKH MD NASIM", 13, Ui.GREY), Ui.wide(this, 16));
+        root.addView(Ui.text(this, "Rupsy  •  Version " + UpdateChecker.currentName(this) + "  •  Developed by SHEIKH MD NASIM", 12, Ui.GREY), Ui.wide(this, 16));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.PAGE);
@@ -87,23 +115,9 @@ public class SettingsActivity extends Activity {
         updateStatus.setText(UpdateChecker.hasUpdate(this) ? "New version available" : "Check for updates");
     }
 
-    /** Keeps the key if you press back without Save. */
     @Override protected void onPause() {
         super.onPause();
-        Store.setApiKey(this, apiKey.getText().toString().trim());
-    }
-
-    private TextView chip(String text) {
-        TextView t = Ui.text(this, text, 14, Ui.INK);
-        t.setGravity(Gravity.CENTER);
-        int p = Ui.dp(this, 12);
-        t.setPadding(p, p, p, p);
-        return t;
-    }
-
-    private void paint(TextView t, boolean selected) {
-        t.setTextColor(selected ? Color.WHITE : Ui.INK);
-        t.setBackground(selected ? Ui.round(this, 12, Ui.PURPLE, Ui.PINK) : Ui.round(this, 12, Ui.CARD));
+        if (apiKey != null) Store.setApiKey(this, apiKey.getText().toString().trim());
     }
 
     private LinearLayout row(String title, TextView subtitle, Runnable click) {
@@ -111,13 +125,13 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(p, p, p, p);
-        row.setBackground(Ui.round(this, 12, Ui.CARD));
+        row.setBackground(Ui.round(this, 14, Ui.CARD));
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.addView(Ui.text(this, title, 16, Ui.INK));
         labels.addView(subtitle);
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(Ui.text(this, "\u203A", 26, Ui.GREY));
+        row.addView(Ui.text(this, "›", 26, Ui.GREY));
         row.setOnClickListener(v -> click.run());
         return row;
     }
