@@ -2,7 +2,7 @@ package com.myapp.autoreply;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.text.format.DateFormat;
+import java.text.DateFormat;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -67,7 +67,7 @@ public class ActivityActivity extends Activity {
             card.setPadding(p, p, p, p);
             card.setBackground(Ui.round(this, 16, Ui.CARD));
             card.addView(Ui.text(this, chat, 16, Ui.INK));
-            card.addView(Ui.text(this, DateFormat.getDateTimeInstance(this).format(new Date(time)), 11, Ui.GREY),
+            card.addView(Ui.text(this, DateFormat.getDateTimeInstance().format(new Date(time)), 11, Ui.GREY),
                     Ui.wide(this, 3));
             card.addView(Ui.text(this, "Incoming message", 12, Ui.ACCENT), Ui.wide(this, 12));
             card.addView(Ui.text(this, incoming, 14, Ui.INK), Ui.wide(this, 3));
