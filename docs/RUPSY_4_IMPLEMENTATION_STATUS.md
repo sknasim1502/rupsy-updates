@@ -8,6 +8,8 @@ Last updated: 2026-12-29
 - Updated the shared Android visual palette to Azure Blue with revised light/dark surface colors.
 - Set Azure Blue as the default accent for new installations while preserving saved accent selections.
 - Added System / Light / Dark theme controls to Settings using the existing theme preference.
+- Added Home quick-access cards for AI Studio (existing About You screen), Reply Activity, and Settings.
+- Added a local Reply Activity screen with a user-triggered clear-history action.
 - Added a final outgoing AI reply validator for empty output, authentication-secret wording, and explicit payment/order/booking commitments; held replies are not auto-sent.
 - Added JSON/body shape validation to the Worker `/gen` endpoint.
 - Added a secondary per-IP minute-bucket throttle to `/gen` (120 requests per IP per minute). This is an abuse mitigation, not strong device authentication.
@@ -15,7 +17,7 @@ Last updated: 2026-12-29
 
 ## Not yet complete
 
-- Full Home, AI Studio, Contacts, Activity, and Settings screen redesign.
+- Full Home, AI Studio, Contacts, Activity, and Settings screen redesign (the theme, quick-access, and Activity foundations are in place; the full visual overhaul remains open).
 - Contact-specific profile model and expanded personalization controls.
 - Full intent/context/personality engine refactor and reply preview UX.
 - Strong device enrollment/authentication and full backend authorization review.
