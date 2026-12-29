@@ -279,8 +279,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
-    private TextView quickAction(String title, String subtitle, Class<?> target) {
-        LinearLayout.LayoutParams unused = null;
+    private LinearLayout quickAction(String title, String subtitle, Class<?> target) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER);
@@ -295,14 +294,7 @@ public class MainActivity extends Activity {
         cell.addView(detail, Ui.wide(this, 3));
         cell.setContentDescription(title + ". " + subtitle);
         cell.setOnClickListener(v -> startActivity(new Intent(this, target)));
-        return wrapQuickAction(cell);
-    }
-
-    private TextView wrapQuickAction(LinearLayout cell) {
-        TextView proxy = new TextView(this);
-        proxy.setVisibility(View.GONE);
-        // The caller uses this helper's returned view; keep the actual clickable card as the view.
-        return proxy;
+        return cell;
     }
 
     private int dp(int v) { return Ui.dp(this, v); }
