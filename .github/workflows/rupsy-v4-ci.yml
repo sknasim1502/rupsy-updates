@@ -1,0 +1,47 @@
+name: Rupsy 4.0 development build
+
+on:
+  push:
+    branches:
+      - rupsy-v4-development
+  pull_request:
+    branches:
+      - main
+      - rupsy-v4-development
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Build Rupsy Android app
+        run: gradle -p AutoReply assembleDebug
+
+      - name: Build Rupsy Admin app
+        run: gradle -p RupsyAdmin assembleDebug
+
+      - name: Upload development APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rupsy-4-development-apks
+          path: |
+            AutoReply/app/build/outputs/apk/debug/*.apk
+            RupsyAdmin/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
