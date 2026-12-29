@@ -28,7 +28,7 @@ Last updated: 2026-12-29
 
 ## Verification status
 
-The source changes have been committed to this branch. A build workflow has been added, but a successful workflow run/build result has not yet been verified. No APK is declared release-ready.
+The source changes have been committed to this branch. GitHub Actions run 52563563516 completed successfully on 2026-12-29: both the AutoReply app and RupsyAdmin debug APK build steps passed, and the development APK artifact was uploaded. This verifies compilation in CI only; it does not replace device regression, upgrade, security, accessibility, or production-signing tests. No APK is declared production-release-ready.
 
 ## Signing caution
 
