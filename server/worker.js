@@ -14,6 +14,7 @@ async function setup(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)").run();
   try { await env.DB.prepare("ALTER TABLE devices ADD COLUMN limit_override INTEGER").run(); } catch (e) { /* already there */ }
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS fails (ip TEXT PRIMARY KEY, n INTEGER, t INTEGER)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS ip_limits (ip TEXT PRIMARY KEY, bucket INTEGER NOT NULL, hits INTEGER NOT NULL DEFAULT 0)").run();
   ready = true;
 }
 
@@ -52,6 +53,21 @@ async function touch(env, id) {
   return env.DB.prepare("SELECT blocked, msg FROM devices WHERE id=?1").bind(id).first();
 }
 
+/**
+ * Secondary abuse control for /gen. Device IDs are client-generated and are not
+ * authentication, so a per-IP minute bucket limits easy quota multiplication.
+ * Tune the threshold for the deployment's expected shared-network traffic.
+ */
+async function allowIpRequest(env, ip) {
+  const bucket = Math.floor(Date.now() / 60000);
+  const row = await env.DB.prepare(
+    "INSERT INTO ip_limits (ip, bucket, hits) VALUES (?1, ?2, 1) " +
+    "ON CONFLICT(ip) DO UPDATE SET hits=CASE WHEN ip_limits.bucket=excluded.bucket THEN ip_limits.hits+1 ELSE 1 END, bucket=excluded.bucket " +
+    "RETURNING hits"
+  ).bind(ip, bucket).first();
+  return !!row && row.hits <= 120;
+}
+
 function same(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let r = 0;
@@ -81,8 +97,16 @@ export default {
       if (path === "/gen" && req.method === "POST") {
         const raw = await req.text();
         if (raw.length > 3_000_000) return json({ error: { message: "too big" } }, 413);
-        const d = JSON.parse(raw);
-        if (!validId(d.id) || !modelOk(d.model)) return json({ error: { message: "bad request" } }, 400);
+        let d;
+        try { d = JSON.parse(raw); } catch (e) { return json({ error: { message: "invalid JSON" } }, 400); }
+        if (!validId(d.id) || !modelOk(d.model) || !d.body || typeof d.body !== "object"
+            || Array.isArray(d.body) || !Array.isArray(d.body.contents) || d.body.contents.length === 0) {
+          return json({ error: { message: "bad request" } }, 400);
+        }
+        const ip = req.headers.get("cf-connecting-ip") || "unknown";
+        if (!await allowIpRequest(env, ip)) {
+          return json({ error: { message: "Too many AI requests from this network. Try again shortly." } }, 429);
+        }
         const row = await touch(env, d.id);
         if (row.blocked) return json({ error: { message: "blocked: " + (row.msg || "") } }, 403);
         const today = new Date().toISOString().slice(0, 10);
