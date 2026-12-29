@@ -14,15 +14,15 @@ This checklist is the working scope for one public major release. Internal miles
 
 ## Milestone 2 — UI foundation
 
-- [ ] Define color, typography, spacing, shape, and component tokens.
-- [ ] Implement Light, Dark, and System theme selection.
+- [x] Define color, typography, spacing, shape, and component tokens (initial shared palette and surface tokens).
+- [x] Implement Light, Dark, and System theme selection in Settings.
 - [ ] Implement primary navigation.
 - [ ] Implement reusable cards, app rows, settings rows, dialogs, and empty/error states.
 - [ ] Implement onboarding and permission education.
-- [ ] Implement Home dashboard.
+- [x] Add Home quick-access cards; full dashboard redesign remains open.
 - [ ] Implement AI Studio screens.
 - [ ] Implement Contacts screens.
-- [ ] Implement Activity screens.
+- [x] Add local reply activity screen and local history clear action.
 - [ ] Implement Settings screens.
 - [ ] Redesign Rupsy Admin.
 
@@ -37,7 +37,7 @@ This checklist is the working scope for one public major release. Internal miles
 - [ ] Add preview/approval mode.
 - [ ] Add language and response-length preferences.
 - [ ] Add timeout, quota, malformed-response, and offline handling.
-- [ ] Add tests for prompt construction and response validation.
+- [ ] Add tests for prompt construction and response validation (validator implemented; automated tests still pending).
 
 ## Milestone 4 — Compatibility and migration
 
@@ -58,8 +58,8 @@ This checklist is the working scope for one public major release. Internal miles
 
 - [ ] Define versioned API contracts.
 - [ ] Add server-verifiable device authentication.
-- [ ] Add request validation and structured error responses.
-- [ ] Add per-device and global rate limits.
+- [x] Add /gen request JSON and Gemini body-shape validation; expand coverage to all endpoints.
+- [x] Add per-IP minute-bucket throttle to /gen; stronger device authentication and global quota controls remain open.
 - [ ] Keep Gemini credentials in server-side secrets where server-mediated.
 - [ ] Review usage accounting and quota reset semantics.
 - [ ] Add admin role checks to every privileged endpoint.
