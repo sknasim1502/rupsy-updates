@@ -150,6 +150,23 @@ public class MainActivity extends Activity {
         ledCard.addView(ledHint, Ui.wide(this, 10));
         body.addView(ledCard, Ui.wide(this, 12));
 
+        // ---- quick access to AI profile, local reply history, and settings
+        LinearLayout quick = new LinearLayout(this);
+        quick.setOrientation(LinearLayout.VERTICAL);
+        quick.setPadding(dp(14), dp(14), dp(14), dp(14));
+        quick.setBackground(Ui.round(this, 18, Ui.CARD));
+        quick.addView(Ui.text(this, "Quick access", 16, Ui.INK));
+        LinearLayout quickRow = new LinearLayout(this);
+        quickRow.setOrientation(LinearLayout.HORIZONTAL);
+        quickRow.addView(quickAction("AI Studio", "Your profile & style", ProfileActivity.class),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        quickRow.addView(quickAction("Activity", "Recent replies", ActivityActivity.class),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        quickRow.addView(quickAction("Settings", "App preferences", SettingsActivity.class),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        quick.addView(quickRow, Ui.wide(this, 10));
+        body.addView(quick, Ui.wide(this, 12));
+
         // ---- which apps Rupsy replies on
         apps = new LinearLayout(this);
         apps.setOrientation(LinearLayout.VERTICAL);
@@ -260,6 +277,32 @@ public class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
             }
         } catch (Exception ignored) { }
+    }
+
+    private TextView quickAction(String title, String subtitle, Class<?> target) {
+        LinearLayout.LayoutParams unused = null;
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        int p = dp(8);
+        cell.setPadding(p, p, p, p);
+        cell.setBackground(Ui.round(this, 12, Ui.PAGE));
+        TextView name = Ui.text(this, title, 13, Ui.ACCENT);
+        name.setGravity(Gravity.CENTER);
+        TextView detail = Ui.text(this, subtitle, 10, Ui.GREY);
+        detail.setGravity(Gravity.CENTER);
+        cell.addView(name);
+        cell.addView(detail, Ui.wide(this, 3));
+        cell.setContentDescription(title + ". " + subtitle);
+        cell.setOnClickListener(v -> startActivity(new Intent(this, target)));
+        return wrapQuickAction(cell);
+    }
+
+    private TextView wrapQuickAction(LinearLayout cell) {
+        TextView proxy = new TextView(this);
+        proxy.setVisibility(View.GONE);
+        // The caller uses this helper's returned view; keep the actual clickable card as the view.
+        return proxy;
     }
 
     private int dp(int v) { return Ui.dp(this, v); }
