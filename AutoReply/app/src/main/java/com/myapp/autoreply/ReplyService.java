@@ -253,6 +253,12 @@ public class ReplyService extends NotificationListenerService {
                         }
                         return;
                     }
+                    String safetyIssue = ReplySafety.rejectionReason(result);
+                    if (safetyIssue != null) {
+                        Store.debug(this, name + ": AI reply held by safety check - " + safetyIssue);
+                        alert(name, "Rupsy held this reply for your review. Please answer this message yourself.");
+                        return;
+                    }
                     // a newer message came in while waiting: answer again
                     if (!newest.equals(lastSeen.get(key))) {
                         List<String[]> now = turns(key);
