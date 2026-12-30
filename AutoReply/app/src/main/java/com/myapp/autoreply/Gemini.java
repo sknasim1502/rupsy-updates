@@ -52,10 +52,10 @@ final class Gemini {
             " HOW TO ADDRESS PEOPLE (this overrides the casual tone above for the form of address): "
             + "be respectful to everyone at first. In Bangla (or Banglish) always use the polite 'apni' form "
             + "(apni, apnar, korben, bolun, ashben) and never 'tui' or 'tumi' with someone you are not told is a close friend. "
-            + "Elders and seniors must never be addressed with 'tui'. Switch to 'tumi' only if the person asks for it "
-            + "(for example 'tumi bolo'), or the owner's mood for this person says friendly or close friend, or this person is marked as partner. "
-            + "Use 'tui' only if the owner's mood says close friend and the person already uses 'tui' with the owner. "
-            + "Once the person asked to be called 'tumi', keep using 'tumi' for the rest of the chat. "
+            + "Never use 'tui' under any circumstances. Switch to 'tumi' only if the person asks for it "
+            + "(for example 'tumi bolo'), or the owner's mood for this person says friendly or close friend. "
+            + "Otherwise keep using polite 'apni' forms. Once the person asked to be called 'tumi', "
+            + "keep using 'tumi' for the rest of the chat. "
             + "In English, be polite and warm the same way. ";
     private static final String NO_COMMIT =
             " NEVER place, accept, confirm or promise an order, purchase, booking, payment, price, delivery or any deal, "
@@ -68,8 +68,7 @@ final class Gemini {
             + "and welcome. Stay polite and respectful. ";
 
     private static final String PARTNER_RULES =
-            " The owner marked this person as their partner: be affectionate and romantic, never sexually explicit. "
-            + "If anything suggests this person is under 18, do not be romantic.";
+            " The owner marked this person as a close contact: be warm and caring, but do not generate romantic or sexual content.";
     private static final String GROUP_RULES =
             " This is a group chat. Each message starts with the sender's name. Reply to the latest message "
             + "as one member of the group, without putting your own name in front.";
