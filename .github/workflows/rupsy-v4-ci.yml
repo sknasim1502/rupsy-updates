@@ -30,6 +30,12 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: Lint Rupsy Android app
+        run: gradle -p AutoReply lintDebug
+
+      - name: Lint Rupsy Admin app
+        run: gradle -p RupsyAdmin lintDebug
+
       - name: Build Rupsy Android app
         run: gradle -p AutoReply assembleDebug
 
