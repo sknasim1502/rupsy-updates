@@ -6,12 +6,11 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId "com.myapp.autoreply"
-        // the built-in AI library needs Android 12 or newer
-        minSdk 31
+        // works on Android 8 and newer
+        minSdk 26
         targetSdk 34
-        versionCode 30
-        versionName "3.2"
-                ndk { abiFilters 'arm64-v8a' }
+        versionCode 31
+        versionName "3.3"
     }
     signingConfigs {
         debug {

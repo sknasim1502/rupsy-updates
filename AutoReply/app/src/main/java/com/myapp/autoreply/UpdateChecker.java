@@ -6,6 +6,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
+import android.os.Build;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -30,7 +31,7 @@ final class UpdateChecker {
     static long current(Context c) {
         try {
             PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return p.getLongVersionCode();
+            return Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
         } catch (Exception e) {
             return 0;
         }
@@ -128,7 +129,7 @@ final class UpdateChecker {
     static boolean apkMatches(Context c) {
         try {
             android.content.pm.PackageInfo i = c.getPackageManager().getPackageArchiveInfo(apkFile(c).getPath(), 0);
-            return i != null && i.getLongVersionCode() == available(c);
+            return i != null && (Build.VERSION.SDK_INT >= 28 ? i.getLongVersionCode() : i.versionCode) == available(c);
         } catch (Exception e) {
             return false;
         }

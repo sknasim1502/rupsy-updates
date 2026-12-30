@@ -19,7 +19,7 @@ public class RupsyTile extends TileService {
         boolean on = Store.enabled(this);
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.setLabel("Rupsy");
-        t.setSubtitle(on ? "On" : "Off");
+        if (android.os.Build.VERSION.SDK_INT >= 29) t.setSubtitle(on ? "On" : "Off");
         t.setIcon(Icon.createWithResource(this, R.drawable.ic_tile));
         t.updateTile();
     }

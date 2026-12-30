@@ -39,7 +39,6 @@ public class MainActivity extends Activity {
     private TextView power, title, sub, ledHint;
     private LinearLayout chips, list, banner, leds, apps;
     private LedRing ledRing;
-    private LinearLayout noteBox;
     private Boolean ringOn;
     // apps whose people are shown (everything starts closed)
     private final Set<String> openApps = new java.util.HashSet<>();
@@ -97,9 +96,6 @@ public class MainActivity extends Activity {
         banner = new LinearLayout(this);
         banner.setOrientation(LinearLayout.VERTICAL);
         body.addView(banner);
-        noteBox = new LinearLayout(this);
-        noteBox.setOrientation(LinearLayout.VERTICAL);
-        body.addView(noteBox);
 
         // ---- ON / OFF circle and how long
         LinearLayout hero = new LinearLayout(this);
@@ -234,23 +230,16 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    /** A message from the developer, shown until you press OK. */
+    private android.app.AlertDialog noteDialog;
+
+    /** A message for everyone: a small pop-up at the top, shown until you press OK. */
     private void paintNote() {
-        noteBox.removeAllViews();
         String text = Server.announcement(this);
-        if (text.isEmpty()) return;
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackground(Ui.round(this, 20, Ui.CARD));
-        card.setElevation(dp(2));
-        card.addView(Ui.text(this, "Message from the developer", 13, Ui.ACCENT));
-        card.addView(Ui.text(this, text, 15, Ui.INK), Ui.wide(this, 6));
-        TextView ok = Ui.text(this, "OK", 15, Ui.ACCENT);
-        ok.setPadding(0, dp(10), dp(10), dp(4));
-        ok.setOnClickListener(v -> { Server.announcementSeen(this); paintNote(); });
-        card.addView(ok);
-        noteBox.addView(card, Ui.wide(this, 12));
+        if (isFinishing() || text.isEmpty() || (noteDialog != null && noteDialog.isShowing())) return;
+        noteDialog = Ui.dialog(this).setMessage(text).setCancelable(false)
+                .setPositiveButton("OK", (d, w) -> Server.announcementSeen(this)).create();
+        noteDialog.getWindow().setGravity(Gravity.TOP);
+        noteDialog.show();
     }
 
     private void askBatteryPermission() {
