@@ -26,6 +26,11 @@ final class Ui {
     static int PURPLE = 0xFF087BCB, PINK = 0xFF02A0F9;
     static boolean dark;
     static int ACCENT = 0xFF087BCB, PAGE = 0xFFF3F8FC, CARD = 0xFFFFFFFF, INK = 0xFF102331, GREY = 0xFF718391;
+    // Shared semantic surfaces and layout tokens. Screens should use these instead of local colors.
+    static int SURFACE_ALT = 0xFFE8F2F8, BORDER = 0xFFD6E3EC, SUCCESS = 0xFF16845B;
+    static int WARNING = 0xFFB86B00, DANGER = 0xFFCC3D55;
+    static final int SPACE_XS = 4, SPACE_SM = 8, SPACE_MD = 12, SPACE_LG = 16, SPACE_XL = 24;
+    static final int RADIUS_CARD = 20, RADIUS_CONTROL = 14, MIN_TOUCH = 48;
 
     static boolean wantDark(Context c) {
         int t = Store.theme(c);
@@ -46,17 +51,44 @@ final class Ui {
             CARD = 0xFF122331;
             INK = 0xFFEAF4FA;
             GREY = 0xFFA4B6C4;
+            SURFACE_ALT = 0xFF1A3040;
+            BORDER = 0xFF294456;
+            SUCCESS = 0xFF45C99A;
+            WARNING = 0xFFFFC078;
+            DANGER = 0xFFFF7185;
         } else {
             ACCENT = pal[0];
             PAGE = 0xFFF2F8FC;
             CARD = 0xFFFFFFFF;
             INK = 0xFF102331;
             GREY = 0xFF718391;
+            SURFACE_ALT = 0xFFE8F2F8;
+            BORDER = 0xFFD6E3EC;
+            SUCCESS = 0xFF16845B;
+            WARNING = 0xFFB86B00;
+            DANGER = 0xFFCC3D55;
         }
         bars(a, PAGE, !dark);
     }
 
     static void redBar(Activity a) { bars(a, PURPLE, false); }
+
+    static LinearLayout panel(Context c, int radius) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(c, 16);
+        box.setPadding(p, p, p, p);
+        box.setBackground(round(c, radius, CARD));
+        box.setElevation(dp(c, 1));
+        return box;
+    }
+
+    static TextView label(Context c, String value) {
+        TextView t = text(c, value, 12, GREY);
+        t.setLetterSpacing(0.08f);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        return t;
+    }
 
     private static void bars(Activity a, int color, boolean lightIcons) {
         try {
