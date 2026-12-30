@@ -25,6 +25,7 @@ Last updated: 2026-12-30
 ## Not yet complete
 
 - Full Home, AI Studio, Contacts, Activity, and Settings redesign; current work is a foundation and partial Home/contact improvements, not the full screen plan.
+- A visual design foundation and partial polish pass is documented in `docs/RUPSY_4_DESIGN_REPORT.md`; full responsive/navigation redesign and a complete token/accessibility migration remain incomplete.
 - Full per-contact profile model (relationship, tone, language, notes) and use of those fields in the Gemini prompt.
 - Full AI Studio controls, local preview experience, and prompt/context engine refactor.
 - Contact list filtering by VIP / groups / paused / app and dedicated per-contact settings screen.
