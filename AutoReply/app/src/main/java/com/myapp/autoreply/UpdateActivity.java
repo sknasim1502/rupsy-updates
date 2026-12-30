@@ -32,11 +32,14 @@ public class UpdateActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
-        root.addView(Ui.text(this, "App update", 28, Ui.INK));\n        root.addView(Ui.label(this, "VERSION & INSTALLATION"), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "App update", 28, Ui.INK));
+        root.addView(Ui.label(this, "VERSION & INSTALLATION"), Ui.wide(this, 6));
         status = Ui.text(this, "", 17, Ui.INK);
         int p = Ui.dp(this, 16);
         status.setPadding(p, p, p, p);
-        status.setBackground(Ui.round(this, Ui.RADIUS_CARD, Ui.CARD));\n        status.setElevation(Ui.dp(this, 1));\n        status.setMinHeight(Ui.dp(this, 92));
+        status.setBackground(Ui.round(this, Ui.RADIUS_CARD, Ui.CARD));
+        status.setElevation(Ui.dp(this, 1));
+        status.setMinHeight(Ui.dp(this, 92));
         root.addView(status, Ui.wide(this, 14));
         notes = Ui.text(this, "", 14, Ui.GREY);
         root.addView(notes, Ui.wide(this, 12));
