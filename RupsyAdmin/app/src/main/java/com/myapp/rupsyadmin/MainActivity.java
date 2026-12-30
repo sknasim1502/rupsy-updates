@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        c.setBackground(shape(radius, CARD));\n        c.setElevation(dp(2));
+        c.setBackground(shape(radius, CARD));
         c.setElevation(dp(3));
         return c;
     }
