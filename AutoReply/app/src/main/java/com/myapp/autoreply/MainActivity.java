@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
         hero.setElevation(dp(3));
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
         power = Ui.text(this, "", 34, Color.WHITE);
-        power.setGravity(Gravity.CENTER);
+        power.setGravity(Gravity.CENTER);\n        power.setContentDescription("Turn Rupsy auto reply on or off");
         power.setElevation(dp(6));
         power.setOnClickListener(v -> {
             Store.setEnabled(this, !Store.enabled(this));
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
         cell.setBackground(Ui.round(this, 12, Ui.PAGE));
         TextView name = Ui.text(this, title, 13, Ui.ACCENT);
         name.setGravity(Gravity.CENTER);
-        TextView detail = Ui.text(this, subtitle, 10, Ui.GREY);
+        TextView detail = Ui.text(this, subtitle, 12, Ui.GREY);
         detail.setGravity(Gravity.CENTER);
         cell.addView(name);
         cell.addView(detail, Ui.wide(this, 3));
@@ -342,7 +342,7 @@ public class MainActivity extends Activity {
         // people, in one slot for each app
         if (search == null) {
             search = new android.widget.EditText(this);
-            search.setHint("Search people");
+            search.setHint("Search people");\n            search.setContentDescription("Search contacts and groups");
             search.setSingleLine(true);
             search.setTextSize(14);
             search.setTextColor(Ui.INK);
@@ -371,7 +371,7 @@ public class MainActivity extends Activity {
         if (Store.appOn(this, "whatsapp")) byApp.put("whatsapp", new ArrayList<>());
         if (Store.appOn(this, "messenger")) byApp.put("messenger", new ArrayList<>());
         for (String key : chats) if (query.isEmpty() || key.toLowerCase().contains(query)) byApp.computeIfAbsent(Store.groupOf(Store.pkgOf(key)), k -> new ArrayList<>()).add(key);
-        list.addView(Ui.text(this, "Tap an app to see its people. VIP = replies even when Rupsy is OFF.", 12, Ui.GREY));
+        list.addView(Ui.text(this, "Tap an app to see its people. VIP = replies even when Rupsy is OFF.", 13, Ui.GREY));
         for (Map.Entry<String, List<String>> slot : byApp.entrySet()) {
             final String id = slot.getKey();
             final boolean open = openApps.contains(id) || !query.isEmpty();
