@@ -344,12 +344,17 @@ public class ReplyService extends NotificationListenerService {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("draft", "Replies to approve", NotificationManager.IMPORTANCE_HIGH));
         android.graphics.drawable.Icon icon = android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile);
+        android.app.RemoteInput editInput = new android.app.RemoteInput.Builder("edited_reply")
+                .setLabel("Type your revised reply").build();
+        Notification.Action edit = new Notification.Action.Builder(icon, "Edit", button("edit", key))
+                .addRemoteInput(editInput).build();
         nm.notify(("draft" + key).hashCode(), new Notification.Builder(this, "draft")
                 .setSmallIcon(R.drawable.ic_tile)
                 .setContentTitle("Reply for " + name + "?")
                 .setContentText(reply)
                 .setStyle(new Notification.BigTextStyle().bigText("They: " + asked + "\nReply: " + reply))
-                .addAction(new Notification.Action.Builder(icon, "Send", button("send", key)).build())
+                .addAction(new Notification.Action.Builder(icon, "Approve", button("send", key)).build())
+                .addAction(edit)
                 .addAction(new Notification.Action.Builder(icon, "Skip", button("skip", key)).build())
                 .addAction(new Notification.Action.Builder(icon, "Pause 1h", button("pause", key)).build())
                 .build());
@@ -357,28 +362,52 @@ public class ReplyService extends NotificationListenerService {
     }
 
     /** Called from the notification buttons. */
-    static void action(android.content.Context c, String act, String key) {
-        if (running != null) running.doAction(act, key);
+    static void action(android.content.Context c, String act, String key, String editedText) {
+        if (running != null) running.doAction(act, key, editedText);
         else Store.debug(c, "A notification button was pressed but the service is not running");
     }
 
-    private void doAction(String act, String key) {
+    private void doAction(String act, String key, String editedText) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.cancel(("draft" + key).hashCode());
         String name = key.substring(key.indexOf('|') + 1);
         if (act.equals("pause")) {
+            nm.cancel(("draft" + key).hashCode());
             Store.pause(this, key, 3_600_000L);
             drafts.remove(key);
             Store.debug(this, name + ": paused for 1 hour");
             return;
         }
-        String text = drafts.remove(key);
-        if (act.equals("skip")) return;
+        if (act.equals("skip")) {
+            nm.cancel(("draft" + key).hashCode());
+            drafts.remove(key);
+            Store.debug(this, name + ": draft skipped");
+            return;
+        }
+        String text = drafts.get(key);
+        if (act.equals("edit")) {
+            if (editedText == null || editedText.trim().isEmpty()) {
+                Store.debug(this, name + ": edit was empty; draft kept for review");
+                return;
+            }
+            text = editedText.trim();
+        }
         Notification.Action a = actions.get(key);
         if (text == null || a == null) {
+            nm.cancel(("draft" + key).hashCode());
+            drafts.remove(key);
             Store.debug(this, name + ": the draft expired, answer it yourself");
             return;
         }
+        String rejection = ReplySafety.rejectionReason(text);
+        if (rejection != null) {
+            nm.cancel(("draft" + key).hashCode());
+            drafts.remove(key);
+            alert(name, "Reply not sent: " + rejection, key);
+            Store.debug(this, name + ": approved draft blocked by safety check");
+            return;
+        }
+        nm.cancel(("draft" + key).hashCode());
+        drafts.remove(key);
         boolean sent = send(a, text);
         Store.debug(this, name + (sent ? ": approved reply sent" : ": could not press Reply (notification expired?)"));
         if (sent) {
