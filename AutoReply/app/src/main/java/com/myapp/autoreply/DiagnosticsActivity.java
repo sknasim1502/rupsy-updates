@@ -34,7 +34,8 @@ public class DiagnosticsActivity extends Activity {
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
 
-        root.addView(Ui.text(this, "Check problems", 28, Ui.INK));\n        root.addView(Ui.text(this, "A quick health check for Rupsy services and permissions.", 14, Ui.GREY), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "Check problems", 28, Ui.INK));
+        root.addView(Ui.text(this, "A quick health check for Rupsy services and permissions.", 14, Ui.GREY), Ui.wide(this, 6));
         checks = new LinearLayout(this);
         checks.setOrientation(LinearLayout.VERTICAL);
         root.addView(checks, Ui.wide(this, 14));
@@ -75,7 +76,9 @@ public class DiagnosticsActivity extends Activity {
 
     private void line(boolean ok, String text) {
         TextView t = Ui.text(this, (ok ? "\u2714  " : "\u2716  ") + text, 15, ok ? 0xFF0B8A62 : 0xFFD6336C);
-        t.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));\n        t.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));\n        t.setMinHeight(Ui.dp(this, Ui.MIN_TOUCH));
+        t.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        t.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));
+        t.setMinHeight(Ui.dp(this, Ui.MIN_TOUCH));
         checks.addView(t);
     }
 
