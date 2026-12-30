@@ -1,6 +1,7 @@
 name: Build and publish Rupsy
 on:
   push:
+    branches: [main]
     paths:
       - 'AutoReply/**'
   workflow_dispatch:

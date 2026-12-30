@@ -42,6 +42,9 @@ public class MainActivity extends Activity {
     private Boolean ringOn;
     // apps whose people are shown (everything starts closed)
     private final Set<String> openApps = new java.util.HashSet<>();
+    private android.widget.EditText search;
+    private LinearLayout peopleBox;
+    private String query = "";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int ticks;
     // looks again quickly for a few seconds after opening (the reply service needs a moment to reconnect)
@@ -336,17 +339,41 @@ public class MainActivity extends Activity {
         }
 
         // people, in one slot for each app
+        if (search == null) {
+            search = new android.widget.EditText(this);
+            search.setHint("Search people");
+            search.setSingleLine(true);
+            search.setTextSize(14);
+            search.setTextColor(Ui.INK);
+            search.setHintTextColor(Ui.GREY);
+            search.setPadding(dp(16), dp(12), dp(16), dp(12));
+            search.setBackground(Ui.round(this, 16, Ui.CARD));
+            search.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence a, int b, int c, int d) { }
+                public void onTextChanged(CharSequence a, int b, int c, int d) { }
+                public void afterTextChanged(android.text.Editable e) { query = e.toString().trim().toLowerCase(); paintPeople(); }
+            });
+            list.addView(search, Ui.wide(this, 8));
+            peopleBox = new LinearLayout(this);
+            peopleBox.setOrientation(LinearLayout.VERTICAL);
+            list.addView(peopleBox, new LinearLayout.LayoutParams(-1, -2));
+        }
+        paintPeople();
+    }
+
+    private void paintPeople() {
+        LinearLayout list = peopleBox;
         list.removeAllViews();
         Set<String> chats = new TreeSet<>(Store.chats(this));
         chats.removeIf(key -> !Store.handles(this, Store.pkgOf(key)) || !Store.appOn(this, Store.groupOf(Store.pkgOf(key))));
         Map<String, List<String>> byApp = new LinkedHashMap<>();
         if (Store.appOn(this, "whatsapp")) byApp.put("whatsapp", new ArrayList<>());
         if (Store.appOn(this, "messenger")) byApp.put("messenger", new ArrayList<>());
-        for (String key : chats) byApp.computeIfAbsent(Store.groupOf(Store.pkgOf(key)), k -> new ArrayList<>()).add(key);
+        for (String key : chats) if (query.isEmpty() || key.toLowerCase().contains(query)) byApp.computeIfAbsent(Store.groupOf(Store.pkgOf(key)), k -> new ArrayList<>()).add(key);
         list.addView(Ui.text(this, "Tap an app to see its people. VIP = replies even when Rupsy is OFF.", 12, Ui.GREY));
         for (Map.Entry<String, List<String>> slot : byApp.entrySet()) {
             final String id = slot.getKey();
-            final boolean open = openApps.contains(id);
+            final boolean open = openApps.contains(id) || !query.isEmpty();
             String appTitle = id.equals("whatsapp") ? "WhatsApp" : id.equals("messenger") ? "Messenger" : Store.label(this, id);
             LinearLayout head = new LinearLayout(this);
             head.setGravity(Gravity.CENTER_VERTICAL);
