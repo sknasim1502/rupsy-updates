@@ -33,7 +33,8 @@ public class SettingsActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
         root.setBackgroundColor(Ui.PAGE);
 
-        root.addView(Ui.text(this, "Settings", 28, Ui.INK));\n        root.addView(Ui.label(this, "MAKE RUPSY YOURS"), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "Settings", 28, Ui.INK));
+        root.addView(Ui.label(this, "MAKE RUPSY YOURS"), Ui.wide(this, 6));
         root.addView(Ui.text(this, "Make Rupsy work the way you prefer.", 14, Ui.GREY), Ui.wide(this, 5));
 
         root.addView(Ui.text(this, "Appearance", 18, Ui.INK), Ui.wide(this, 22));
@@ -46,7 +47,8 @@ public class SettingsActivity extends Activity {
             final int selected = i;
             TextView option = Ui.text(this, themeNames[i], 14, Store.theme(this) == i ? Color.WHITE : Ui.INK);
             option.setGravity(Gravity.CENTER);
-            option.setPadding(Ui.dp(this, 4), Ui.dp(this, 15), Ui.dp(this, 4), Ui.dp(this, 15));\n            option.setMinHeight(Ui.dp(this, Ui.MIN_TOUCH));
+            option.setPadding(Ui.dp(this, 4), Ui.dp(this, 15), Ui.dp(this, 4), Ui.dp(this, 15));
+            option.setMinHeight(Ui.dp(this, Ui.MIN_TOUCH));
             option.setBackground(Ui.round(this, 12, Store.theme(this) == i ? Ui.PURPLE : Ui.CARD));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
             if (i > 0) lp.leftMargin = Ui.dp(this, 8);
@@ -125,13 +127,17 @@ public class SettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(p, p, p, p);
-        row.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));\n        row.setElevation(Ui.dp(this, 1));\n        row.setMinimumHeight(Ui.dp(this, 68));
+        row.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));
+        row.setElevation(Ui.dp(this, 1));
+        row.setMinimumHeight(Ui.dp(this, 68));
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.addView(Ui.text(this, title, 16, Ui.INK));
         labels.addView(subtitle);
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView arrow = Ui.text(this, "›", 26, Ui.GREY);\n        arrow.setContentDescription("Open " + title);\n        row.addView(arrow);
+        TextView arrow = Ui.text(this, "›", 26, Ui.GREY);
+        arrow.setContentDescription("Open " + title);
+        row.addView(arrow);
         row.setOnClickListener(v -> click.run());
         return row;
     }
