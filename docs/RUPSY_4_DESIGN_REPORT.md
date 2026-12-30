@@ -73,8 +73,8 @@ Legacy saved accent choices remain supported. No saved accent migration was made
 ## Verification
 
 - Changes were committed only to `rupsy-v4-development`.
-- The development workflow was triggered after the visual changes. At the time of this report, its run was queued / not yet verified as successful.
-- No lint or build result is claimed as PASS for this design pass until the GitHub Actions run finishes.
+- The first lint-enabled CI run (52674878016) failed because several UI source edits contained accidental literal `\\n` sequences between Java statements. Those formatting errors were corrected in the development branch and checked for the affected statement patterns.
+- A fresh lint/build run for the corrected head has not yet been confirmed. Do not treat the earlier failed run as a successful build.
 - No phone or tablet testing was performed: **NOT TESTED on device**.
 - Small 360 dp screens, landscape orientation, large font scaling, and rotation are **NOT TESTED on device**.
 - Light, Dark, and System appearance are **NOT TESTED on device**.
