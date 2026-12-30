@@ -15,7 +15,7 @@ All changes in this handover were committed to `rupsy-v4-development` only. The 
 | `AutoReply/RELEASE_NOTES.txt` | Set content to exactly one line: `Rupsy Version 4.0`. |
 | `.github/workflows/release.yml` | Removed `workflow_dispatch`; release workflow is now triggered only by pushes to `main` matching its existing path filter. |
 | `.github/workflows/rupsy-v4-ci.yml` | Added `lintDebug` for AutoReply and RupsyAdmin before their debug builds. |
-| `AutoReply/app/src/main/java/com/myapp/autoreply/Gemini.java` | Enforced polite first-contact `apni`; `tumi` only when requested or Friendly / Close friend is selected; prohibited `tui`; removed romantic/sexual generation from close-contact prompt. |
+| `AutoReply/app/src/main/java/com/myapp/autoreply/Gemini.java` | Enforced `apni` on the first reply to every person; after that, `tumi` is allowed only when requested or Friendly / Close friend is selected; prohibited `tui`; removed romantic/sexual generation from close-contact prompt. |
 | `AutoReply/app/src/main/java/com/myapp/autoreply/MainActivity.java` | Added per-contact "Ask me first (approve before sending)" option for people and groups; shows Approval state. |
 | `AutoReply/app/src/main/java/com/myapp/autoreply/ApproveReceiver.java` | Reads optional inline edited text from notification RemoteInput. |
 | `AutoReply/app/src/main/java/com/myapp/autoreply/ReplyService.java` | Added Approve / Edit / Skip / Pause actions to approval notification; validates approved or edited reply before sending; keeps a draft if edit text is blank. |
