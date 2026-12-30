@@ -108,7 +108,8 @@ public class MainActivity extends Activity {
         hero.setElevation(dp(3));
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
         power = Ui.text(this, "", 34, Color.WHITE);
-        power.setGravity(Gravity.CENTER);\n        power.setContentDescription("Turn Rupsy auto reply on or off");
+        power.setGravity(Gravity.CENTER);
+        power.setContentDescription("Turn Rupsy auto reply on or off");
         power.setElevation(dp(6));
         power.setOnClickListener(v -> {
             Store.setEnabled(this, !Store.enabled(this));
@@ -342,7 +343,8 @@ public class MainActivity extends Activity {
         // people, in one slot for each app
         if (search == null) {
             search = new android.widget.EditText(this);
-            search.setHint("Search people");\n            search.setContentDescription("Search contacts and groups");
+            search.setHint("Search people");
+            search.setContentDescription("Search contacts and groups");
             search.setSingleLine(true);
             search.setTextSize(14);
             search.setTextColor(Ui.INK);
