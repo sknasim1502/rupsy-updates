@@ -32,7 +32,9 @@ public class MoodActivity extends Activity {
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
 
-        root.addView(Ui.text(this, "Mood & style", 28, Ui.INK));\n        root.addView(Ui.label(this, "PERSONALIZE THIS CONTACT"), Ui.wide(this, 6));\n        root.addView(Ui.text(this, "For " + who, 15, Ui.ACCENT), Ui.wide(this, 16));
+        root.addView(Ui.text(this, "Mood & style", 28, Ui.INK));
+        root.addView(Ui.label(this, "PERSONALIZE THIS CONTACT"), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "For " + who, 15, Ui.ACCENT), Ui.wide(this, 16));
         root.addView(Ui.text(this, "Pick one, or write how you want to talk to this person.", 14, Ui.GREY),
                 Ui.wide(this, 8));
 
@@ -43,7 +45,8 @@ public class MoodActivity extends Activity {
         custom.setTextColor(Ui.INK);
         custom.setHint("Example: She is my sister. Tease her a little and call her Bubu.");
         custom.setHintTextColor(Ui.GREY);
-        custom.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));\n        custom.setMinHeight(Ui.dp(this, 112));
+        custom.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));
+        custom.setMinHeight(Ui.dp(this, 112));
         int p = Ui.dp(this, 14);
         custom.setPadding(p, p, p, p);
 
