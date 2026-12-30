@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
                 new LinearLayout.LayoutParams(0, -2, 1));
 
         TextView chip = Ui.text(this, paused ? "Paused" : mode == Store.OFF ? "Off" : mode == Store.PARTNER ? "Partner"
-                : mode == Store.VIP ? "VIP" : "Auto", 13, Color.WHITE);
+                : mode == Store.VIP ? "VIP" : mode == Store.ASK ? "Approval" : "Auto", 13, Color.WHITE);
         chip.setPadding(dp(14), dp(6), dp(14), dp(6));
         chip.setBackground(Ui.round(this, 20,
                 paused || mode == Store.OFF ? Ui.NEUTRAL : mode == Store.PARTNER ? Ui.ROSE
@@ -564,12 +564,12 @@ public class MainActivity extends Activity {
         String pauseText = paused ? "Resume now" : "Pause for 1 hour";
         int pauseCode = paused ? -4 : -3;
         String[] items = group
-                ? new String[]{"Auto reply", "Turn off (never reply)", "Mood / how to talk", pauseText, "Remove from list"}
-                : new String[]{"Auto reply", "VIP (replies even when Rupsy is OFF)", "Partner (romantic replies)",
+                ? new String[]{"Auto reply", "Ask me first (approve before sending)", "Turn off (never reply)", "Mood / how to talk", pauseText, "Remove from list"}
+                : new String[]{"Auto reply", "Ask me first (approve before sending)", "VIP (replies even when Rupsy is OFF)", "Partner",
                         "Turn off (never reply)", "Mood / how to talk", pauseText, "Remove from list"};
         int[] codes = group
-                ? new int[]{Store.NORMAL, Store.OFF, -1, pauseCode, -2}
-                : new int[]{Store.NORMAL, Store.VIP, Store.PARTNER, Store.OFF, -1, pauseCode, -2};
+                ? new int[]{Store.NORMAL, Store.ASK, Store.OFF, -1, pauseCode, -2}
+                : new int[]{Store.NORMAL, Store.ASK, Store.VIP, Store.PARTNER, Store.OFF, -1, pauseCode, -2};
         card.setOnClickListener(v -> Ui.dialog(this)
                 .setTitle(label)
                 .setItems(items, (d, i) -> {
