@@ -63,11 +63,18 @@ final class Ui {
             Window w = a.getWindow();
             w.setStatusBarColor(color);
             w.setNavigationBarColor(PAGE);
-            int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            int navLight = dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            w.getInsetsController().setSystemBarsAppearance(
-                    (lightIcons ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0) | navLight, flags);
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                int navLight = dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                w.getInsetsController().setSystemBarsAppearance(
+                        (lightIcons ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0) | navLight, flags);
+            } else {
+                int v = 0;
+                if (lightIcons) v |= android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (!dark) v |= android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                w.getDecorView().setSystemUiVisibility(v);
+            }
         } catch (Throwable ignored) { }
     }
 
