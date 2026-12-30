@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        c.setBackground(shape(radius, Color.WHITE));
+        c.setBackground(shape(radius, CARD));\n        c.setElevation(dp(2));
         c.setElevation(dp(3));
         return c;
     }
@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
         pw.setHint("Password");
         pw.setTextColor(INK);
         pw.setGravity(Gravity.CENTER);
-        pw.setBackground(shape(18, Color.WHITE));
+        pw.setBackground(shape(18, CARD));
         pw.setElevation(dp(2));
         pw.setPadding(dp(16), dp(16), dp(16), dp(16));
         center.addView(pw, wide(30));
@@ -348,7 +348,7 @@ public class MainActivity extends Activity {
         t.setPadding(dp(4), dp(10), dp(4), dp(10));
         t.setBackground(shape(16, 0x33FFFFFF));
         t.addView(text(number, 20, Color.WHITE, true));
-        TextView l = text(label, 10, 0xFFFFE3E3, false);
+        TextView l = text(label, 12, 0xFFFFE3E3, false);
         l.setGravity(Gravity.CENTER);
         t.addView(l);
         return t;
@@ -370,7 +370,7 @@ public class MainActivity extends Activity {
         e.setTextSize(15);
         e.setText(value);
         if (multiline) { e.setMinLines(2); e.setGravity(Gravity.TOP); } else e.setSingleLine(true);
-        e.setBackground(shape(14, PAGE));
+        e.setBackground(shape(14, SOFT));
         e.setPadding(dp(14), dp(12), dp(14), dp(12));
         return e;
     }
@@ -427,7 +427,7 @@ public class MainActivity extends Activity {
         final boolean stopped = x.optInt("blocked") == 1;
         final int lim = x.isNull("limit_override") ? -1 : x.optInt("limit_override");
         LinearLayout card = card(22);
-        if (stopped) card.setBackground(shape(22, 0xFFFFE6E4));
+        if (stopped) card.setBackground(shape(22, DANGER_BG));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
