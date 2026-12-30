@@ -447,7 +447,7 @@ public class MainActivity extends Activity {
 
         long last = x.optLong("last_seen");
         boolean online = now - last < 30 * 60_000L;
-        TextView status = text(stopped ? "Stopped" : online ? "Active" : ago(last), 11, Color.WHITE, true);
+        TextView status = text(stopped ? "Stopped" : online ? "Active" : ago(last), 12, Color.WHITE, true);
         status.setPadding(dp(10), dp(4), dp(10), dp(4));
         status.setBackground(shape(12, stopped ? RED : online ? GREEN : 0xFFB9AEB1));
         head.addView(status);
@@ -458,7 +458,7 @@ public class MainActivity extends Activity {
         card.addView(text("AI today " + x.optInt("today") + "   \u2022   Total " + x.optInt("total_calls")
                 + "   \u2022   Limit " + (lim < 0 ? "normal" : lim + " a day"), 12, GREY, false), wide(2));
         String id8 = id.substring(0, Math.min(8, id.length()));
-        card.addView(text("ID " + id8, 11, 0xFFB9AEB1, false), wide(2));
+        card.addView(text("ID " + id8, 12, GREY, false), wide(2));
         if (stopped) {
             String m = x.optString("msg");
             if (!m.isEmpty()) card.addView(text("\u201C" + m + "\u201D", 13, RED, false), wide(8));
