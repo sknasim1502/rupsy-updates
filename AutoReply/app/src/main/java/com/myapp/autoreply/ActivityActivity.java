@@ -24,7 +24,8 @@ public class ActivityActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
         root.setBackgroundColor(Ui.PAGE);
 
-        root.addView(Ui.text(this, "Reply activity", 28, Ui.INK));\n        root.addView(Ui.label(this, "YOUR RECENT ACTIVITY"), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "Reply activity", 28, Ui.INK));
+        root.addView(Ui.label(this, "YOUR RECENT ACTIVITY"), Ui.wide(this, 6));
         root.addView(Ui.text(this, "Recent replies saved on this phone.", 14, Ui.GREY), Ui.wide(this, 5));
         root.addView(Ui.button(this, "Clear activity history", () ->
                 new android.app.AlertDialog.Builder(this)
@@ -65,7 +66,8 @@ public class ActivityActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             int p = Ui.dp(this, 14);
             card.setPadding(p, p, p, p);
-            card.setBackground(Ui.round(this, Ui.RADIUS_CARD, Ui.CARD));\n            card.setElevation(Ui.dp(this, 1));
+            card.setBackground(Ui.round(this, Ui.RADIUS_CARD, Ui.CARD));
+            card.setElevation(Ui.dp(this, 1));
             card.addView(Ui.text(this, chat, 16, Ui.INK));
             card.addView(Ui.text(this, DateFormat.getDateTimeInstance().format(new Date(time)), 11, Ui.GREY),
                     Ui.wide(this, 3));
