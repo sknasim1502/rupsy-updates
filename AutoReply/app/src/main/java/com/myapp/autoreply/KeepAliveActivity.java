@@ -24,7 +24,7 @@ public class KeepAliveActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
-        root.addView(Ui.text(this, "Keep Rupsy running", 24, Ui.ACCENT));
+        root.addView(Ui.text(this, "Keep Rupsy running", 28, Ui.INK));\n        root.addView(Ui.label(this, "BACKGROUND RELIABILITY GUIDE"), Ui.wide(this, 6));
         root.addView(Ui.text(this, "Realme phones close background apps aggressively. Do these steps once. "
                 + "The most important one is step 3: never swipe Rupsy away from recent apps.", 14, Ui.GREY), Ui.wide(this, 8));
         box = new LinearLayout(this);
@@ -92,8 +92,8 @@ public class KeepAliveActivity extends Activity {
         c.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(this, 16);
         c.setPadding(p, p, p, p);
-        c.setBackground(Ui.round(this, 16, Ui.CARD));
-        c.addView(Ui.text(this, title, 16, Ui.INK));
+        c.setBackground(Ui.round(this, Ui.RADIUS_CARD, Ui.CARD));\n        c.setElevation(Ui.dp(this, 1));
+        c.addView(Ui.text(this, title, 17, Ui.INK));
         TextView t = Ui.text(this, text, 14, Ui.GREY);
         c.addView(t, Ui.wide(this, 4));
         if (button != null) c.addView(Ui.button(this, button, click, Ui.PURPLE, Ui.PINK), Ui.wide(this, 10));
