@@ -55,7 +55,8 @@ public class ProfileActivity extends Activity {
         int pad = Ui.dp(this, 20);
         root.setPadding(pad, pad, pad, pad);
 
-        root.addView(Ui.text(this, "AI Studio", 28, Ui.INK));\n        root.addView(Ui.label(this, "ABOUT YOU · YOUR REPLY STYLE"), Ui.wide(this, 6));
+        root.addView(Ui.text(this, "AI Studio", 28, Ui.INK));
+        root.addView(Ui.label(this, "ABOUT YOU · YOUR REPLY STYLE"), Ui.wide(this, 6));
         root.addView(Ui.text(this, "Your name, work, free time and a few example replies in your own style. "
                 + "Do not write passwords or secrets.", 14, Ui.GREY), Ui.wide(this, 8));
 
@@ -74,7 +75,8 @@ public class ProfileActivity extends Activity {
         notes.setTextColor(Ui.INK);
         notes.setHint("Example:\nMy name is Nasim. I work in ...\nWhen friends ask what I am doing, I say ...");
         notes.setHintTextColor(Ui.GREY);
-        notes.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));\n        notes.setMinHeight(Ui.dp(this, 220));
+        notes.setBackground(Ui.round(this, Ui.RADIUS_CONTROL, Ui.CARD));
+        notes.setMinHeight(Ui.dp(this, 220));
         int p = Ui.dp(this, 14);
         notes.setPadding(p, p, p, p);
         root.addView(notes, Ui.wide(this, 16));
