@@ -301,8 +301,9 @@ public class MainActivity extends Activity {
         ring.setStroke(dp(8), on ? ((Ui.PURPLE & 0x00FFFFFF) | 0x44000000) : 0x337A6E71);
         power.setBackground(ring);
         title.setText(Server.blocked(this) ? "Rupsy is stopped" : on ? "Rupsy is ON" : "Rupsy is OFF");
-        if (Server.blocked(this)) sub.setText(Server.blockMessage(this)); else
-        sub.setText(on ? "Replying " + Store.awayText(this) : Store.awayExpired(this)
+        if (Server.blocked(this)) {
+            sub.setText(Server.blockMessage(this));
+        } else sub.setText(on ? "Replying " + Store.awayText(this) : Store.awayExpired(this)
                 ? "The time you picked is over. Tap the circle to start again" : "Pick how long below, or tap the circle");
 
         // time choices
