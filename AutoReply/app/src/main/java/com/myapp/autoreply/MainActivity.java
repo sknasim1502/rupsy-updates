@@ -438,7 +438,7 @@ public class MainActivity extends Activity {
             g.setStroke(dp(3), ok[i] ? 0x6622C55E : 0x00000000);
             bulb.setBackground(g);
             cell.addView(bulb, new LinearLayout.LayoutParams(dp(20), dp(20)));
-            TextView label = Ui.text(this, names[i], 11, ok[i] ? Ui.INK : Ui.GREY);
+            TextView label = Ui.text(this, names[i], 12, ok[i] ? Ui.INK : Ui.GREY);
             label.setGravity(Gravity.CENTER);
             cell.addView(label, Ui.wide(this, 6));
             cell.setOnClickListener(v -> fixLed(index, ok[index]));
