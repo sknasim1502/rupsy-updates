@@ -9,6 +9,7 @@ Last updated: 2026-12-30
 - Set Azure Blue as the default accent for new installations while preserving saved accent selections.
 - Added System / Light / Dark theme controls to Settings using the existing theme preference.
 - Added Home quick-access cards for AI Studio (existing About You screen), Reply Activity, and Settings.
+- Added a dedicated Rupsy Connect screen for the existing Personal WhatsApp notification-based assistant integration, with notification-access status, WhatsApp app toggle, listener/AI status, and privacy/limitations guidance. This is not a full WhatsApp client or QR-login feature.
 - Added Home people search with filtering and automatic expansion of app lists while searching.
 - Added a local Reply Activity screen with timestamps and a user-triggered clear-history action.
 - Added a final outgoing AI reply validator for empty output, authentication-secret wording, and explicit payment/order/booking commitments.
