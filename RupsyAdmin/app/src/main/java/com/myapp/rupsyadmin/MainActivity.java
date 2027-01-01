@@ -67,15 +67,14 @@ public class MainActivity extends Activity {
         try {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.view.WindowInsetsController c = w.getInsetsController();
-                if (c != null) {
-                    int lightBars = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                    c.setSystemBarsAppearance(dark ? 0 : lightBars, lightBars);
-                }
+                if (c != null) c.setSystemBarsAppearance(
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
             } else {
-                w.getDecorView().setSystemUiVisibility(dark ? 0 :
-                        android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                                | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                w.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
             }
         } catch (Throwable ignored) { }
         password = prefs().getString("pw", "");
@@ -127,7 +126,7 @@ public class MainActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(16), dp(18), dp(16));
-        c.setBackground(shape(radius, CARD));
+        c.setBackground(shape(radius, Color.WHITE));
         c.setElevation(dp(3));
         return c;
     }
@@ -225,7 +224,7 @@ public class MainActivity extends Activity {
         pw.setHint("Password");
         pw.setTextColor(INK);
         pw.setGravity(Gravity.CENTER);
-        pw.setBackground(shape(18, CARD));
+        pw.setBackground(shape(18, Color.WHITE));
         pw.setElevation(dp(2));
         pw.setPadding(dp(16), dp(16), dp(16), dp(16));
         center.addView(pw, wide(30));
@@ -349,7 +348,7 @@ public class MainActivity extends Activity {
         t.setPadding(dp(4), dp(10), dp(4), dp(10));
         t.setBackground(shape(16, 0x33FFFFFF));
         t.addView(text(number, 20, Color.WHITE, true));
-        TextView l = text(label, 12, 0xFFFFE3E3, false);
+        TextView l = text(label, 10, 0xFFFFE3E3, false);
         l.setGravity(Gravity.CENTER);
         t.addView(l);
         return t;
@@ -371,7 +370,7 @@ public class MainActivity extends Activity {
         e.setTextSize(15);
         e.setText(value);
         if (multiline) { e.setMinLines(2); e.setGravity(Gravity.TOP); } else e.setSingleLine(true);
-        e.setBackground(shape(14, SOFT));
+        e.setBackground(shape(14, PAGE));
         e.setPadding(dp(14), dp(12), dp(14), dp(12));
         return e;
     }
@@ -428,7 +427,7 @@ public class MainActivity extends Activity {
         final boolean stopped = x.optInt("blocked") == 1;
         final int lim = x.isNull("limit_override") ? -1 : x.optInt("limit_override");
         LinearLayout card = card(22);
-        if (stopped) card.setBackground(shape(22, DANGER_BG));
+        if (stopped) card.setBackground(shape(22, 0xFFFFE6E4));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -447,7 +446,7 @@ public class MainActivity extends Activity {
 
         long last = x.optLong("last_seen");
         boolean online = now - last < 30 * 60_000L;
-        TextView status = text(stopped ? "Stopped" : online ? "Active" : ago(last), 12, Color.WHITE, true);
+        TextView status = text(stopped ? "Stopped" : online ? "Active" : ago(last), 11, Color.WHITE, true);
         status.setPadding(dp(10), dp(4), dp(10), dp(4));
         status.setBackground(shape(12, stopped ? RED : online ? GREEN : 0xFFB9AEB1));
         head.addView(status);
@@ -458,7 +457,7 @@ public class MainActivity extends Activity {
         card.addView(text("AI today " + x.optInt("today") + "   \u2022   Total " + x.optInt("total_calls")
                 + "   \u2022   Limit " + (lim < 0 ? "normal" : lim + " a day"), 12, GREY, false), wide(2));
         String id8 = id.substring(0, Math.min(8, id.length()));
-        card.addView(text("ID " + id8, 12, GREY, false), wide(2));
+        card.addView(text("ID " + id8, 11, 0xFFB9AEB1, false), wide(2));
         if (stopped) {
             String m = x.optString("msg");
             if (!m.isEmpty()) card.addView(text("\u201C" + m + "\u201D", 13, RED, false), wide(8));
