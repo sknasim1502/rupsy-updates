@@ -165,6 +165,7 @@ public class MainActivity extends Activity {
         quickRow.addView(quickAction("Settings", "App preferences", SettingsActivity.class),
                 new LinearLayout.LayoutParams(0, -2, 1));
         quick.addView(quickRow, Ui.wide(this, 10));
+        quick.addView(quickAction("Rupsy Connect", "Personal WhatsApp assistant", ConnectActivity.class), Ui.wide(this, 8));
         body.addView(quick, Ui.wide(this, 12));
 
         // ---- which apps Rupsy replies on
